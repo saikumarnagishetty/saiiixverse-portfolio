@@ -313,7 +313,11 @@ export function Admin() {
               <h3>
                 {x.name} · {x.service}
               </h3>
-              <a href={"mailto:" + x.email}>{x.email}</a>
+              {x.email ? (
+                <a href={"mailto:" + x.email}>{x.email}</a>
+              ) : (
+                <small>WhatsApp enquiry</small>
+              )}
               <p>{x.brief}</p>
               {x.slot && <p>Call requested {x.slot} IST</p>}
               <select
