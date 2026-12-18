@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Enquiry | SAIIIXVERSE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top left,#291b49,transparent 65%),#090910;color:#f8f7ff;font:16px/1.5 system-ui;color-scheme:dark}
+main{width:min(680px,92%);margin:auto;padding:5vh 0}
+a{color:#cfbaff;text-underline-offset:4px;overflow-wrap:anywhere}
+header{display:flex;justify-content:space-between;font-size:14px}
+h1{font-size:clamp(34px,7vw,62px);letter-spacing:-.055em;margin:26px 0 12px;line-height:1.1}
+p{color:#c9c4da}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:clamp(16px,4vw,32px);background:#15131ef5;border:1px solid #443958;border-radius:22px}
+label{font-weight:600;font-size:14px}
+input,textarea,select,button{font:400 16px system-ui;color:inherit;border-radius:10px;border:1px solid #514663;background:#0c0b13;padding:13px;display:block;width:100%;margin-top:7px}
+textarea{resize:vertical}
+.wide,button,output{grid-column:1/-1}
+button{background:#d5c1ff;color:#161026;font-weight:700;cursor:pointer}
+button:hover{background:#ebe1ff}
+output:empty{display:none}
+@media(max-width:540px){form{grid-template-columns:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>SAIIIXVERSE</strong><a href="/">← Portfolio</a></header>
+<h1>Client Enquiry</h1>
+<p>Tell Sai what you need. Review the draft in your email app and press Send to complete your enquiry.</p>
+<form id="brief" method="dialog">
+<label>Your name<input name="Name" autocomplete="name" required maxlength="80" pattern=".*\S.*"></label>
+<label>Email<input name="Email" type="email" autocomplete="email" required maxlength="160"></label>
+<label class="wide">Service<select name="Service" required><option value="">Choose a service</option><option>Video editing</option><option>Motion graphics</option><option>Website development</option><option>AI and automation</option><option>Other</option></select></label>
+<label>Budget in INR (optional)<input name="Budget" placeholder="e.g. ₹5,000" maxlength="60"></label>
+<label>Timeline (optional)<input name="Timeline" placeholder="e.g. Within 2 weeks" maxlength="60"></label>
+<label class="wide">Project details<textarea name="Details" required rows="4" maxlength="900" placeholder="What should the finished project include?"></textarea></label>
+<button>Open email draft ↗</button>
+<output aria-live="polite"></output>
+</form>
+<p>No email app? <a id="copy" href="#brief">Copy your enquiry</a> and email it to <a href="mailto:nagishettysaikumarpatel@gmail.com">nagishettysaikumarpatel@gmail.com</a>.</p>
+</main>
+<script>
+const form=document.querySelector('form'),statusBox=document.querySelector('output')
+function brief(){
+ return Array.from(new FormData(form),([key,value])=>key+': '+(value.trim()||'Not specified')).join('\n')
+}
+form.onsubmit=e=>{
+ e.preventDefault()
+ statusBox.textContent='Still here? Use Copy your enquiry below. Nothing is sent automatically.'
+ location.href='mailto:nagishettysaikumarpatel@gmail.com?subject='+encodeURIComponent('SAIIIXVERSE enquiry · '+form.elements.Service.value)+'&body='+encodeURIComponent(brief())
+}
+document.querySelector('#copy').onclick=async e=>{
+ e.preventDefault()
+ if(!form.reportValidity())return
+ const text=brief()
+ try{await navigator.clipboard.writeText(text);statusBox.textContent='Copied. Paste into your email and send it to Sai.'}
+ catch{statusBox.style.whiteSpace='pre-wrap';statusBox.style.overflowWrap='anywhere';statusBox.textContent='Select and copy this text:\n'+text}
+}
+</script>
+</body></html>

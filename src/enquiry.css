@@ -1,0 +1,3 @@
+.client-enquiry{position:fixed;z-index:1000;right:clamp(14px,3vw,40px);bottom:calc(16px + env(safe-area-inset-bottom));border:1px solid #cfbaff;background:#eee8ff;color:#211739;padding:14px 21px;border-radius:40px;box-shadow:0 6px 30px #10082770;font:700 15px system-ui;text-decoration:none}
+.client-enquiry:hover,.client-enquiry:focus-visible{background:#cbb6ff}
+body:has(#brief) .client-enquiry{display:none}
