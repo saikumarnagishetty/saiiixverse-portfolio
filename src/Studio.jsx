@@ -165,6 +165,28 @@ export function Desk() {
     e.preventDefault();
     const form = e.target,
       data = Object.fromEntries(new FormData(form));
+    const channel = e.nativeEvent.submitter?.value;
+    if (channel === "whatsapp" || channel === "email") {
+      const message = [
+        "Hi saiiiXverse Agent!",
+        "Service: " + data.service,
+        "Name: " + data.name,
+        "Email: " + data.email,
+        "Project: " + data.brief,
+        data.slot && "Preferred call (IST): " + data.slot.replace("T", " "),
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const base =
+        channel === "whatsapp"
+          ? "https://wa.me/" + profile.whatsapp + "?text="
+          : "mailto:" + profile.email + "?subject=Project%20enquiry&body=";
+      set(
+        "Review the draft and press Send in your app. This option does not submit the website form.",
+      );
+      window.location.href = base + encodeURIComponent(message);
+      return;
+    }
     wait(true);
     try {
       await api("brief", data);
@@ -224,19 +246,18 @@ export function Desk() {
           <button disabled={busy}>
             {busy ? "Sending…" : "Send enquiry ↗"}
           </button>
-          <output>{status}</output>
+          <p>
+            Or open a draft with all your form details and send it yourself.
+          </p>
+          <button disabled={busy} value="email">
+            Open email draft ↗
+          </button>{" "}
           {profile.whatsapp && (
-            <a
-              href={
-                "https://wa.me/" +
-                profile.whatsapp +
-                "?text=" +
-                encodeURIComponent("Hi Sai, I’m interested in " + service)
-              }
-            >
-              Discuss on WhatsApp ↗
-            </a>
+            <button disabled={busy} value="whatsapp">
+              WhatsApp · saiiiXverse Agent ↗
+            </button>
           )}
+          <output aria-live="polite">{status}</output>
         </form>
       </div>
       {quotes.map((x) => (

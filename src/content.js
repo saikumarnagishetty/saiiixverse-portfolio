@@ -5,7 +5,7 @@ export const profile = {
   tagline: 'Beyond code. Beyond creativity.',
   intro: 'I build intelligent digital products and craft visuals that make people stop scrolling.',
   email: 'nagishettysaikumarpatel@gmail.com', // Professional contact email
-  whatsapp: import.meta.env.VITE_WHATSAPP || '', // Add international-format number, digits only, e.g. 919876543210
+  whatsapp: import.meta.env.VITE_WHATSAPP || '919398438637', // Add international-format number, digits only, e.g. 919876543210
   github: 'https://github.com/saikumarnagishetty',
   instagram: 'https://www.instagram.com/saiiixverse/',
   availability: 'OPEN FOR SELECT PROJECTS',
