@@ -1,0 +1,155 @@
+.sx {
+  color: #f4f2ff;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.sx.container {
+  padding-block: 65px;
+  scroll-margin-top: 60px;
+}
+.sx h2 {
+  font-size: clamp(36px, 6vw, 88px);
+  letter-spacing: -0.055em;
+  margin: 0 0 24px;
+}
+.sx h3 {
+  font-size: 26px;
+  margin: 14px 0;
+}
+.sx .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+.sx article,
+.sx .pair > form {
+  background: linear-gradient(135deg, #191625, #0f0e16);
+  border: 1px solid #383344;
+  border-radius: 24px;
+  padding: clamp(16px, 3vw, 40px);
+}
+.sx p,
+.sx label,
+.sx output {
+  display: block;
+  color: #c7c4d7;
+  line-height: 1.6;
+  margin: 14px 0;
+  font-size: 16px;
+}
+.sx :is(input, textarea, select, button) {
+  font: inherit;
+  border-radius: 12px;
+  padding: 13px;
+  color: white;
+  border: 1px solid #484357;
+  background: #100f18;
+  max-width: 100%;
+}
+.sx :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  accent-color: #b698ff;
+  color-scheme: dark;
+}
+.sx input[type="range"] {
+  padding: 0;
+  min-height: 32px;
+}
+.sx button {
+  cursor: pointer;
+  background: #6940bd;
+}
+.sx .offer {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  background: transparent;
+  margin: 5px 0;
+  text-align: left;
+  gap: 8px;
+}
+.sx button:is(:hover, [aria-pressed="true"]) {
+  background: #483376;
+  border-color: #bdadff;
+}
+.sx a,
+.sx small,
+.sx output {
+  color: #ccbbff;
+}
+.sx a {
+  text-decoration: underline;
+}
+.sx video,
+.grade,
+.cut {
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  position: relative;
+  margin: 16px 0;
+  background: radial-gradient(ellipse at bottom, #613edd, #141124 75%);
+  aspect-ratio: 16/9;
+}
+.grade img,
+.cut strong {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: grid;
+  place-items: center;
+  font-size: clamp(19px, 3vw, 48px);
+  letter-spacing: -0.05em;
+}
+.grade i {
+  position: absolute;
+  inset-block: 0;
+  border-left: 2px solid white;
+}
+.cut strong:not(:first-child) {
+  opacity: 0;
+}
+.cut.running strong {
+  animation: frames 9s both;
+}
+.cut.running strong:nth-child(2) {
+  animation-delay: 3s;
+}
+.cut.running strong:nth-child(3) {
+  animation-delay: 6s;
+}
+@keyframes frames {
+  0%,
+  33%,
+  100% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  6%,
+  26% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+@media (max-width: 760px) {
+  .sx .pair {
+    grid-template-columns: 100%;
+  }
+  .sx.container {
+    padding-block: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo {
+    animation: none !important;
+  }
+  .cut strong {
+    transform: none !important;
+  }
+}
