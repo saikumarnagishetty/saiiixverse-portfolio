@@ -25,7 +25,7 @@ Deploy to Vercel or Netlify as a Vite site: build command `npm run build`, outpu
 ## Personalize before launch
 
 Edit `src/content.js`:
-- Add your verified email and WhatsApp number to enable contact buttons.
+- Add your verified email to enable contact buttons.
 - Replace placeholder project descriptions with accurate details, screenshots and live links.
 - Add editing showreel only when you have a real video to show.
 - Update social links and availability.

@@ -1,4 +1,3 @@
-import {whatsapp} from "./whatsapp.js";
 import offers from "./offers.json" with { type: "json" };
 const reply = (body, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -7,7 +6,7 @@ export default {
     const url = new URL(req.url),
       path = url.pathname;
     const db = env.DB;
-    if (path === "/api/whatsapp") return whatsapp(req, env);
+    if (path === "/api/whatsapp") return new Response(null,{status:404});
     if (!path.startsWith("/api/")) {
       if (path === "/" && db && req.method === "GET")
         ctx.waitUntil(

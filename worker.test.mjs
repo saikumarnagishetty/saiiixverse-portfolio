@@ -52,3 +52,4 @@ const inbox = await (
 assert.equal(inbox.rows[0].stage, "Contacted");
 assert.equal(inbox.rows[0].brief, "test");
 assert.equal((await post("ask", { q: "hello" })).status, 503);
+assert.equal((await worker.fetch(new Request("https://example.org/api/whatsapp",{method:"POST"}),env)).status,404);

@@ -166,9 +166,9 @@ export function Desk() {
     const form = e.target,
       data = Object.fromEntries(new FormData(form));
     const channel = e.nativeEvent.submitter?.value;
-    if (channel === "whatsapp" || channel === "email") {
+    if (channel === "email") {
       const message = [
-        "Hi saiiiXverse Agent!",
+        "Hi Sai!",
         "Service: " + data.service,
         "Name: " + data.name,
         "Email: " + data.email,
@@ -178,9 +178,7 @@ export function Desk() {
         .filter(Boolean)
         .join("\n");
       const base =
-        channel === "whatsapp"
-          ? "https://wa.me/" + profile.whatsapp + "?text="
-          : "mailto:" + profile.email + "?subject=Project%20enquiry&body=";
+          "mailto:" + profile.email + "?subject=Project%20enquiry&body=";
       set(
         "Review the draft and press Send in your app. This option does not submit the website form.",
       );
@@ -252,11 +250,6 @@ export function Desk() {
           <button disabled={busy} value="email">
             Open email draft ↗
           </button>{" "}
-          {profile.whatsapp && (
-            <button disabled={busy} value="whatsapp">
-              WhatsApp · saiiiXverse Agent ↗
-            </button>
-          )}
           <output aria-live="polite">{status}</output>
         </form>
       </div>
@@ -316,7 +309,7 @@ export function Admin() {
               {x.email ? (
                 <a href={"mailto:" + x.email}>{x.email}</a>
               ) : (
-                <small>WhatsApp enquiry</small>
+                <small>Enquiry</small>
               )}
               <p>{x.brief}</p>
               {x.slot && <p>Call requested {x.slot} IST</p>}
