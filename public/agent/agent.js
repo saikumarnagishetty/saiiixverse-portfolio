@@ -38,15 +38,15 @@ const SEND = icon('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>')
 const HANG = icon('<path d="M10.7 13.3a16 16 0 0 1-2.6-3.3l1.3-1.3a2 2 0 0 0 .4-2.1 12.8 12.8 0 0 1-.7-2.8A2 2 0 0 0 7.1 2h-3a2 2 0 0 0-2 2.2 19.8 19.8 0 0 0 3.1 8.6M13.3 16a16 16 0 0 0 2.7 1.2l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 8.6 19M22 2L2 22"/>')
 
 const CSS = `
-:host{all:initial;--line:#3a3448;--ink:#0d0c13;--raise:#1a1725;--text:#f4f1ff;--soft:#b6afc8;--go:#e9e3ff;--go-ink:#15101f;--mark:#a58bff;font-family:'DM Sans',system-ui,sans-serif}
+:host{all:initial;--line:#3a3448;--ink:#0d0c13;--raise:#1a1725;--text:#f4f1ff;--soft:#b6afc8;--go:#e9e3ff;--go-ink:#15101f;--mark:#a58bff;--go-hover:#fff;--own:#3b2c70;--button:#17122a;--button-hover:#261d45;--visitor-bar:#63e4e8;font-family:'DM Sans',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--mark);outline-offset:2px}
 [hidden]{display:none!important}
-.open{position:fixed;z-index:1001;right:clamp(14px,3vw,40px);bottom:calc(var(--lift,16px) + env(safe-area-inset-bottom));display:flex;align-items:center;gap:7px;min-height:38px;padding:0 14px 0 11px;border-radius:40px;background:#17122a;border:1px solid var(--mark);color:var(--text);font-weight:600;font-size:13px;box-shadow:0 4px 18px #10082780}
+.open{position:fixed;z-index:1001;right:clamp(14px,3vw,40px);bottom:calc(var(--lift,16px) + env(safe-area-inset-bottom));display:flex;align-items:center;gap:7px;min-height:38px;padding:0 14px 0 11px;border-radius:40px;background:var(--button);border:1px solid var(--mark);color:var(--text);font-weight:600;font-size:13px;box-shadow:0 4px 18px #10082780}
 .open svg{width:16px;height:16px}
-.open:hover{background:#261d45}
+.open:hover{background:var(--button-hover)}
 .panel{position:fixed;z-index:1002;right:clamp(14px,3vw,40px);bottom:calc(16px + env(safe-area-inset-bottom));width:min(320px,calc(100vw - 28px));max-height:min(440px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 14px 44px #0009;font-size:14px;line-height:1.45}
 header{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 14px;border-bottom:1px solid var(--line)}
 header div{flex:1;min-width:0}
@@ -58,7 +58,7 @@ header span{display:block;font-size:12px;color:var(--soft)}
 .log>*{flex:none}
 .log p{max-width:90%;padding:8px 11px;border-radius:12px;overflow-wrap:anywhere;white-space:pre-wrap}
 .ai{align-self:flex-start;background:var(--raise)}
-.visitor{align-self:flex-end;background:#3b2c70}
+.visitor{align-self:flex-end;background:var(--own)}
 .note{align-self:center;max-width:100%!important;text-align:center;font-size:13px;color:#f3d9a4;padding:4px 8px!important}
 .wait::after{content:'…';animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:.2}}
@@ -74,7 +74,7 @@ form.number input{margin-top:4px;color:var(--text)}
 form.number button{grid-column:1/-1}
 .err{grid-column:1/-1;color:#ffb4bf;font-size:14px}
 .go{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 13px;border-radius:10px;background:var(--go);color:var(--go-ink);font-weight:700}
-.go:hover{background:#fff}
+.go:hover{background:var(--go-hover)}
 .go:disabled{opacity:.55;cursor:default}
 .call{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--raise)}
 .call canvas{width:46px;height:24px;flex:none}
@@ -86,7 +86,7 @@ form.number button{grid-column:1/-1}
 .write{flex:none;display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
 .write input{flex:1;min-width:0}
 .write .send{background:var(--raise);color:var(--text)}
-.write .send:hover{background:#2b2640}
+.write .send:hover{background:var(--line)}
 .link{color:var(--soft);flex:none;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:0 13px 6px;text-align:left}
 .call:not([hidden])~.fine{padding-top:8px}
 .link:hover{color:var(--text)}
@@ -111,6 +111,7 @@ function build() {
   // Shown at once. The dashboard, which may need a few seconds to wake up, then sends the current details.
   const info = { name: tag.dataset.name, owner: tag.dataset.owner, ai: true, tier: 'free', prices: [], greetings: hellos(tag.dataset.name) }
   const host = document.createElement('div')
+  host.setAttribute('data-agent-box', '') // a page can give this its own colours
   host.setAttribute('data-lenis-prevent', '') // the page's smooth scrolling leaves this panel alone
   if (tag.dataset.lift) host.style.setProperty('--lift', `${parseInt(tag.dataset.lift, 10)}px`)
   const root = host.attachShadow({ mode: 'open' })
@@ -218,7 +219,7 @@ function build() {
     const g = $('canvas').getContext('2d')
     g.clearRect(0, 0, 128, 68)
     const level = Math.min(1, Math.sqrt(call?.level ?? 0) * 2)
-    g.fillStyle = call?.aiSpeaking ? '#a58bff' : '#63e4e8'
+    g.fillStyle = getComputedStyle(host).getPropertyValue(call?.aiSpeaking ? '--mark' : '--visitor-bar')
     for (let i = 0; i < 7; i++) {
       const h = 8 + 56 * level * (0.45 + 0.55 * Math.abs(Math.sin(performance.now() / 130 + i * 1.3)))
       g.beginPath()
@@ -376,6 +377,7 @@ function build() {
   }
   opener.onclick = () => { panel.hidden = false; opener.hidden = true; (write.hidden ? $('.x') : $('.talk')).focus(); bottom() }
   $('.x').onclick = close
+  addEventListener('agent:open', () => { if (panel.hidden) opener.onclick() }) // for the page's own buttons
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape') close() })
   addEventListener('pagehide', wrapUp)
   document.body.append(host)

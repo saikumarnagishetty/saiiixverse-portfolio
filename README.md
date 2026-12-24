@@ -70,3 +70,7 @@ With a free Gemini key, Google may use the conversations to improve its products
 ## Repository
 
 Intended for `saikumarnagishetty/saiiixverse-portfolio`.
+
+## New 3D home page (preview)
+
+`/new/` is the proposed 3D studio design (`new/index.html`, `studio/`). It is hidden from search engines and nothing links to it. The live home page is still `index.html`.
