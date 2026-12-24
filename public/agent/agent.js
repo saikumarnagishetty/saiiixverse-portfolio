@@ -1,14 +1,18 @@
 /**
  * "Talk to our agent" button.
  *
- *   <script type="module" src="https://YOUR-SITE/agent/agent.js" data-agent="CLIENT-ID"></script>
+ *   <script type="module" src="/agent/agent.js" data-agent="saiiixverse" data-name="saiiiXverse" data-owner="Sai Kumar"
+ *     data-api="https://saiiixverse-ai-sales-agent.vercel.app/api/website/"></script>
  *
- * Speaks with visitors by voice, answers typed questions, and takes a phone number. If voice is not
+ * A small button that opens a small chat box: visitors talk, type, or leave their number. If voice is not
  * available it falls back to typing, and if the AI is not available it still takes the number.
- * No key is stored here: the Worker gives out one that works for a single call.
+ * Everything goes to the saiiiXverse AI dashboard (Conversations, Leads, Follow-ups), which also decides what
+ * the agent may say. No key is stored here: the dashboard gives out one that works for a single call.
+ *
+ * /?agent=test marks the talks of this browser tab as tests. data-show="test" hides the button from everyone else.
  */
 const tag = document.querySelector('script[data-agent]')
-const API = new URL('/api/agent/', import.meta.url)
+const API = tag?.dataset.api
 const page = new URL(location.href)
 const store = { get: (k) => { try { return sessionStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { sessionStorage.setItem(k, v) } catch { /* private window */ } } }
 if (page.searchParams.get('agent') === 'test') store.set('agent-test', '1')
@@ -18,7 +22,8 @@ async function api(route, data, options = {}) {
   const body = { client: tag.dataset.agent, test: TEST, page: page.pathname, ...data }
   const url = new URL(route, API)
   if (!options.method) for (const k of ['client', 'test']) url.searchParams.set(k, body[k])
-  const res = await fetch(url, options.method ? { ...options, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {})
+  // Sent as plain text, so the browser does not ask the other address for permission before every message.
+  const res = await fetch(url, options.method ? { ...options, headers: { 'content-type': 'text/plain' }, body: JSON.stringify(body) } : {})
   const out = await res.json().catch(() => ({ error: 'failed' }))
   if (!res.ok) throw Object.assign(new Error(out.error), { code: out.error })
   return out
@@ -85,6 +90,7 @@ form.number button{grid-column:1/-1}
 .link{color:var(--soft);flex:none;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:0 13px 6px;text-align:left}
 .call:not([hidden])~.fine{padding-top:8px}
 .link:hover{color:var(--text)}
+.log a{color:var(--mark)}
 .fine{flex:none;padding:0 13px 10px;font-size:11.5px;line-height:1.4;color:var(--soft)}
 @media(max-width:520px){.open{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.wait::after{animation:none}}
@@ -95,7 +101,15 @@ const STATE = {
   thinking: 'Thinking', speaking: 'Speaking. You can interrupt.',
 }
 
-function build(info) {
+const hellos = (name) => ({
+  te: `నమస్కారం, నేను ${name} AI assistant ని. మీకు ఏ విధంగా సహాయం చేయగలను?`,
+  hi: `नमस्ते, मैं ${name} की AI assistant हूँ। मैं आपकी क्या मदद कर सकती हूँ?`,
+  en: `Hello, I'm the ${name} AI assistant. How can I help you?`,
+})
+
+function build() {
+  // Shown at once. The dashboard, which may need a few seconds to wake up, then sends the current details.
+  const info = { name: tag.dataset.name, owner: tag.dataset.owner, ai: true, tier: 'free', prices: [], greetings: hellos(tag.dataset.name) }
   const host = document.createElement('div')
   host.setAttribute('data-lenis-prevent', '') // the page's smooth scrolling leaves this panel alone
   if (tag.dataset.lift) host.style.setProperty('--lift', `${parseInt(tag.dataset.lift, 10)}px`)
@@ -123,9 +137,12 @@ function build(info) {
   let talked = false
   let raf = 0
 
-  $('strong').textContent = `${info.name} assistant`
-  $('form.number b').textContent = `${info.owner} will call you`
-  $('.fine').textContent = `Google Gemini processes this chat${info.tier === 'free' ? ' and Google may use it to improve its products' : ''}. We keep it so ${info.owner} can follow up. Please share no private details.`
+  const describe = () => {
+    $('strong').textContent = `${info.name} assistant`
+    $('form.number b').textContent = `${info.owner} will call you`
+    $('.fine').textContent = `Google Gemini processes this chat${info.tier === 'free' ? ' and Google may use it to improve its products' : ''}. We keep it so ${info.owner} can follow up. Please share no private details.`
+  }
+  describe()
 
   const bottom = () => { log.scrollTop = log.scrollHeight }
   const add = (cls, text, before) => {
@@ -167,12 +184,26 @@ function build(info) {
     $('.link').hidden = open || numberForm.dataset.done
     bottom()
   }
-  if (!info.ai) {
-    write.hidden = langs.hidden = true
-    hello.textContent = `Hello! Leave your number and ${info.owner} will call you.`
-    askNumber()
-    if (info.missing) note(`Test view: the AI is off until ${info.missing} is added in Cloudflare.`)
-  }
+  const details = (left = 1) => api('config').then((now) => {
+    if (!now.open) { host.remove(); return }
+    Object.assign(info, now)
+    describe()
+    if (!talked) hello.textContent = info.greetings[lang]
+    if (!info.ai && !talked) {
+      write.hidden = langs.hidden = true
+      hello.textContent = `Hello! Leave your number and ${info.owner} will call you.`
+      askNumber()
+    }
+  }).catch((e) => {
+    console.warn('Agent details:', e.message)
+    if (left) return new Promise((next) => setTimeout(next, 2500)).then(() => details(left - 1))
+    write.hidden = langs.hidden = $('.link').hidden = true
+    hello.textContent = 'The assistant is resting right now. Please write to us: '
+    const a = document.createElement('a')
+    a.href = tag.dataset.form ?? '/'
+    a.textContent = 'open the enquiry form'
+    hello.append(a)
+  })
 
   // ---------------------------------------------------------------- voice
 
@@ -229,7 +260,7 @@ function build(info) {
           line: (key, ...more) => line(`${first.id}${key}`, more[0], more[1], more[2], more[3] && `${first.id}${more[3]}`),
           saved: (lines, seconds, done) => {
             if (!lines.length) return
-            const data = { id: first.id, seconds, done, lines: lines.map(({ who, text, cut, blocked }) => ({ who, text, cut, blocked })) }
+            const data = { id: first.id, seconds, done, tokens: going.tokens, model: going.info.model, lines: lines.map(({ who, text, cut, blocked }) => ({ who, text, cut, blocked })) }
             send('call-saved', data, { keepalive: JSON.stringify(data).length < 55_000 }).catch((e) => console.warn('Transcript not saved:', e.message))
           },
           ended: (reason) => finish(reason),
@@ -274,6 +305,7 @@ function build(info) {
   // ---------------------------------------------------------------- typing
 
   let chatId = null
+  const open = new Set() // talks the dashboard still has to sum up
   write.onsubmit = async (e) => {
     e.preventDefault()
     const text = write.text.value.trim()
@@ -286,6 +318,7 @@ function build(info) {
     try {
       const out = await send('chat', { id: chatId ?? undefined, text, lang })
       id = chatId = out.id
+      open.add(id)
       if (out.text === null) throw new Error('busy')
       p.className = 'ai'
       p.textContent = out.text
@@ -313,6 +346,7 @@ function build(info) {
     try {
       const out = await send('contact', { id: id ?? undefined, name: numberForm.name.value, phone: numberForm.phone.value, lang })
       id = out.id
+      open.add(id)
       numberForm.dataset.done = '1'
       askNumber(false)
       add('ai', { te: `ధన్యవాదాలు అండి. ${info.owner} గారు మీకు call చేస్తారు.`, hi: `धन्यवाद। ${info.owner} जी आपको call करेंगे।`, en: `Thank you. ${info.owner} will call you.` }[call?.lang ?? lang])
@@ -329,18 +363,23 @@ function build(info) {
   // ---------------------------------------------------------------- open and close
 
   const opener = $('.open')
+  const wrapUp = () => {
+    if (call) { open.delete(call.info.id); call.hangUp('visitor') } // hanging up saves that talk
+    for (const talk of open) send('done', { id: talk }, { keepalive: true }).catch(() => {})
+    open.clear()
+  }
   const close = () => {
-    if (call) call.hangUp('visitor')
-    else if (chatId) send('done', { id: chatId }, { keepalive: true }).catch(() => {})
+    wrapUp()
     panel.hidden = true
     opener.hidden = false
     opener.focus()
   }
-  opener.onclick = () => { panel.hidden = false; opener.hidden = true; (info.ai ? $('.talk') : numberForm.name).focus(); bottom() }
+  opener.onclick = () => { panel.hidden = false; opener.hidden = true; (write.hidden ? $('.x') : $('.talk')).focus(); bottom() }
   $('.x').onclick = close
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape') close() })
-  addEventListener('pagehide', () => { if (call) call.hangUp('visitor'); else if (chatId) send('done', { id: chatId }, { keepalive: true }).catch(() => {}) })
+  addEventListener('pagehide', wrapUp)
   document.body.append(host)
+  void details()
 }
 
-if (tag) api('config').then((info) => { if (info.open) build(info) }, (e) => console.warn('Agent button is off:', e.message))
+if (tag && API && (TEST || tag.dataset.show !== 'test')) build()

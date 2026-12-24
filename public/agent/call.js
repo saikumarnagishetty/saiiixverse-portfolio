@@ -34,6 +34,7 @@ export class Call {
     this.turns = 0
     this.lines = []
     this.quiet = 0
+    this.tokens = this.turnTokens = 0
     this.timers = {}
   }
 
@@ -89,6 +90,7 @@ export class Call {
         let m
         try { m = JSON.parse(typeof data === 'string' ? data : new TextDecoder().decode(data)) } catch { return }
         if (m.setupComplete) { clearTimeout(late); this.ready = true; done(); return }
+        this.turnTokens = Math.max(this.turnTokens, m.usageMetadata?.totalTokenCount ?? 0) // for the owner's cost page
         if (m.serverContent) this.#content(m.serverContent)
       }
       ws.onclose = (e) => {
@@ -184,6 +186,8 @@ export class Call {
     }
     if (c.turnComplete) {
       this.answering = false
+      this.tokens += this.turnTokens // Google counts the whole talk again with every reply
+      this.turnTokens = 0
       if (!this.talking && !t.done) {
         if (t.started || t.stopped || t.text) this.#complete(t)
         else if (!c.interrupted) { clearTimeout(this.timers.answer); this.#listen() }
