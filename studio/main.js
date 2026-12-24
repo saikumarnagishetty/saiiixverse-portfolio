@@ -91,7 +91,7 @@ async function start3d() {
     const now = ms / 1000, gap = now - last || 0.016, moved = walking; last = now
     walking = place(now, Math.min(0.05, gap))
     slow = moved && gap < 0.4 ? slow * 0.92 + (gap > 0.028 ? 0.08 : 0) : slow
-    if (slow > 0.6 && sharp > 0.45) { sharp *= 0.8; slow = 0; resize(true) }
+    if (slow > 0.6 && sharp > 0.7) { sharp *= 0.8; slow = 0; resize(true) }
     quiet = still.matches ? quiet + 1 : 0
     if (!document.hidden && quiet < 4) frame = requestAnimationFrame(tick)
   }
