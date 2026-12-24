@@ -3,7 +3,6 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { backdrop, clamp, ease, lamps, mix, settle } from './kit.js'
 import { buildX } from './x.js'
 import { built, businesses, laptop, lens, phone, portrait } from './sets.js'
@@ -30,7 +29,7 @@ export async function buildStage(canvas, lite) {
 
   const x = buildX(lite), shops = businesses(lite), made = built(lite)
   const sets = [null, phone(lite), laptop(lite), lens(lite), shops, made, await portrait()]
-  scene.add(x.group); for (const s of sets) if (s) scene.add(s.group)
+  scene.add(x.group, x.lamp); for (const s of sets) if (s) scene.add(s.group)
 
   // dust in the light; it streams past while the visitor moves on
   const many = lite ? 150 : 320, where = new Float32Array(many * 3), kind = new Float32Array(many)
@@ -44,14 +43,18 @@ export async function buildStage(canvas, lite) {
 
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: lite ? 2 : 4 })
   const composer = new EffectComposer(renderer, target), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.34, 0.8, 1)
+  const full = bloom.setSize.bind(bloom); bloom.setSize = (a, b) => full(a / 2, b / 2) // a glow is soft anyway
   const film = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, light: { value: 1 }, t: { value: 0 } },
     vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `varying vec2 v; uniform sampler2D tDiffuse; uniform float light, t;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      void main(){ vec3 c = texture2D(tDiffuse, v).rgb; vec2 q = v - .5; c *= 1. - dot(q, q) * .75; c *= light; c += (h(gl_FragCoord.xy + fract(t) * 91.) - .5) * .022; gl_FragColor = vec4(c, 1.); }`,
+      void main(){ gl_FragColor = vec4(texture2D(tDiffuse, v).rgb, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        vec2 q = v - .5; gl_FragColor.rgb *= (1. - dot(q, q) * .75) * light; gl_FragColor.rgb += (h(gl_FragCoord.xy + fract(t) * 91.) - .5) * .022; }`,
   })
-  composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); composer.addPass(new OutputPass()); composer.addPass(film)
+  composer.addPass(new RenderPass(scene, camera)); composer.addPass(bloom); composer.addPass(film)
 
   let w = 1, h = 1
   function resize(width, height, dpr) {
@@ -63,13 +66,15 @@ export async function buildStage(canvas, lite) {
   function draw(u, t, { narrow, still, pointer, born }) {
     const last = LOOK.length - 1, i = Math.min(last, Math.floor(u)), f = u - i, a = LOOK[i], b = LOOK[Math.min(last, i + 1)], k = ease(0.2, 0.8, f)
     const late = u > 3.5, p = late ? u - last : u
+    x.lamp.visible = true
     // the X: opens at the start, comes together again at the end
     x.group.visible = Math.abs(p) < 0.72
     if (x.group.visible) {
       const away = late ? 1 - settle(-0.7, -0.03, p) : 0, go = late ? 0 : ease(0, 0.6, p), first = late ? 0 : 1 - settle(0, 1, born)
       x.group.position.set(0, 0, go * 11.6 - away * 12); x.group.rotation.set((-0.16 + Math.sin(t * 0.5) * 0.04) * (1 - go), (-0.42 + Math.sin(t * 0.37) * 0.1) * (1 - go) + away * 3 + (late ? 0.42 : 0), 0.04 + go * 0.9 - away * 2.2 - first * 0.5)
       x.pose(Math.max(go * 0.9, away * 0.9, first * 0.5), t, late ? ease(-0.5, 0, p) : ease(0.15, 0.9, born), ease(0.5, 0.82, go))
-    }
+      x.lamp.position.copy(x.group.position)
+    } else x.lamp.intensity = 0
     sets.forEach((s, n) => { if (!s) return; const q = u - n; s.group.visible = Math.abs(q) < 0.72; if (s.group.visible) s.pose(q, t, still) })
     // on a phone the three projects stand closer together
     const apart = Math.min(3.15, 0.3 * (w / h) * TALL * (narrow ? b.m[1] : 1)), small = Math.min(1, apart / 3); made.sets.forEach((s, n) => { s.position.x = (n - 1) * apart; s.scale.setScalar(small) })
@@ -90,5 +95,10 @@ export async function buildStage(canvas, lite) {
     film.uniforms.light.value = 1 - dip * ease(0.36, 0.5, f) * (1 - ease(0.52, 0.66, f)); film.uniforms.t.value = still ? 0 : t
     composer.render()
   }
-  return { draw, resize, camera, tiles: shops.tiles, pick: shops.pick, renderer }
+  /** Everything is prepared once before the curtain goes up, so nothing stutters on the way. */
+  async function prepare() {
+    scene.traverse((o) => { if (o.isGroup) o.visible = true }); await renderer.compileAsync(scene, camera)
+    resize(48, 32, 1); for (let n = 0; n < LOOK.length; n++) { draw(n, 1, { narrow: false, still: true, pointer: { sx: 0, sy: 0 }, born: 1 }); await new Promise((go) => setTimeout(go)) }
+  }
+  return { prepare, parts: { composer, bloom, film, sky, dust, target, scene, renderer }, draw, resize, camera, tiles: shops.tiles, pick: shops.pick, renderer }
 }

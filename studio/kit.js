@@ -62,19 +62,22 @@ export const group = (parent, at = [0, 0, 0]) => { const g = new THREE.Group(); 
 
 /** The dark behind everything: a soft pool of light, never flat black. */
 export function backdrop() {
-  const uniforms = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, at: { value: new THREE.Vector2(0.5, 0.5) }, wide: { value: 1.6 }, size: { value: 0.6 }, t: { value: 0 } }
+  // the haze is drawn once into a small picture that repeats, so it costs almost nothing per frame
+  const n = 64, soft = new Uint8Array(n * n * 4), grid = (k) => { const g = Array.from({ length: k * k }, () => Math.random()); return (x, y) => { x = (x / n) * k; y = (y / n) * k; const i = Math.floor(x), j = Math.floor(y), s = (v) => v * v * (3 - 2 * v), u = s(x - i), v = s(y - j), at = (a, b) => g[(a % k) + (b % k) * k]; return mix(mix(at(i, j), at(i + 1, j), u), mix(at(i, j + 1), at(i + 1, j + 1), u), v) } }
+  const a = grid(8), b = grid(16); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) soft.fill(Math.round((a(x, y) * 0.65 + b(x, y) * 0.35) * 255), (x + y * n) * 4, (x + y * n) * 4 + 4)
+  const haze = new THREE.DataTexture(soft, n, n); haze.wrapS = haze.wrapT = THREE.RepeatWrapping; haze.magFilter = haze.minFilter = THREE.LinearFilter; haze.needsUpdate = true
+  const uniforms = { haze: { value: haze }, a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, at: { value: new THREE.Vector2(0.5, 0.5) }, wide: { value: 1.6 }, size: { value: 0.6 }, t: { value: 0 } }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms, depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 1., 1.); }',
-    fragmentShader: `varying vec2 v; uniform vec3 a, b; uniform vec2 at; uniform float wide, size, t;
+    fragmentShader: `varying vec2 v; uniform vec3 a, b; uniform vec2 at; uniform float wide, size, t; uniform sampler2D haze;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
       void main(){
         vec2 p = (v - at) * vec2(wide, 1.);
-        float haze = n(v * vec2(wide, 1.) * 2.2 + vec2(t * .03, -t * .02)) * .6 + n(v * vec2(wide, 1.) * 5. - vec2(t * .02, 0.)) * .4;
-        float pool = exp(-dot(p, p) / (size * size)) * (.72 + .5 * haze);
+        float air = texture2D(haze, v * vec2(wide, 1.) * .3 + vec2(t * .004, -t * .0025)).r;
+        float pool = exp(-dot(p, p) / (size * size)) * (.72 + .5 * air);
         vec2 q = p - vec2(.55, -.35); float second = exp(-dot(q, q) / (size * size * 1.6)) * .45;
-        gl_FragColor = vec4(vec3(.0026, .0021, .003) + a * pool + b * second * (.6 + haze * .6) + (h(gl_FragCoord.xy + t) - .5) * .0012, 1.);
+        gl_FragColor = vec4(vec3(.0026, .0021, .003) + a * pool + b * second * (.6 + air * .6) + (h(gl_FragCoord.xy + t) - .5) * .0012, 1.);
       }`,
   }))
   m.frustumCulled = false; m.renderOrder = -10; return { mesh: m, uniforms }

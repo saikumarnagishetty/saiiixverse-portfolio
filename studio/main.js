@@ -47,6 +47,7 @@ async function start3d() {
   const [{ buildStage }, { fontsReady }] = await Promise.all([import('./scene.js'), import('./screens.js')])
   await fontsReady()
   const stage = await buildStage($('#stage'), narrow.matches || (navigator.hardwareConcurrency ?? 8) < 4)
+  await stage.prepare()
   onPick = (i) => { stage.pick(i); wake() }
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 }
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !still.matches && !narrow.matches) { pointer.x = e.clientX / innerWidth - 0.5; pointer.y = e.clientY / innerHeight - 0.5; wake() } }, { passive: true })
@@ -83,7 +84,7 @@ async function start3d() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake() })
   new ResizeObserver(() => { measure(); wake() }).observe(document.body)
   stage.renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.add('no-3d') })
-  resize(); place(0, 0.016); root.classList.add('ready'); window.__stage = { place, finish: () => { born = 1 }, at: () => u }
+  resize(); place(0, 0.016); root.classList.add('ready'); window.__stage = { place, finish: () => { born = 1 }, at: () => u, parts: stage.parts }
 
   // The pieces of glass can be pressed too.
   const { Raycaster, Vector2 } = await import('three'), ray = new Raycaster(), point = new Vector2()

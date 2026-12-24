@@ -59,13 +59,11 @@ export function laptop(lite) {
   const map = S.site(); map.repeat.y = S.SITE
   put(lid, screen(w - 0.2, hi - 0.24, 0.07), new THREE.MeshBasicMaterial({ map, toneMapped: false, color: '#ded8d2' }), [0, 0.03, 0.044])
   put(lid, screen(w - 0.05, hi - 0.05, 0.15), new THREE.MeshPhysicalMaterial({ color: '#000', roughness: 0.03, transparent: true, opacity: 0.1, clearcoat: 1, envMapIntensity: 1.3 }), [0, 0, 0.047]).renderOrder = 2
-  const shine = new THREE.PointLight('#ffd9cc', 0, 6, 1.6); shine.position.set(0, 1.5, -0.7); all.add(shine)
   function pose(p, t) {
     const k = settle(-0.75, -0.12, p), open = ease(-0.5, -0.02, p), l = ease(0.02, 0.55, p)
     all.position.set(0, mix(-5.5, -1.12, k) - l * 0.35, mix(-3, 0, k) + l * 7.4)
     all.rotation.set(mix(0.95, 0.24, ease(-0.6, 0, p)) - l * 0.2, mix(-1.5, -0.32, settle(-0.75, 0, p)) * (1 - l) + Math.sin(t * 0.4) * 0.05 * (1 - l), 0)
     hinge.rotation.x = mix(Math.PI / 2 - 0.012, -0.3, open) + l * 0.12
-    shine.intensity = open * 1.6
     const s = (Math.sin(t * 0.4 - 1.4) + 1) / 2; map.offset.y = (1 - S.SITE) * (1 - s * s * (3 - 2 * s) * (1 - l))
   }
   return { group: g, pose }
@@ -102,7 +100,6 @@ export function lens(lite) {
   const cap = (r, wide, z, m) => { const a = Math.asin(wide / r), q = new THREE.SphereGeometry(r, 72, 28, 0, Math.PI * 2, 0, a); q.rotateX(Math.PI / 2); q.translate(0, 0, z - r * Math.cos(a)); const k = put(barrel, q, m); k.renderOrder = 3; return k }
   const coat = (tint, power) => new THREE.MeshPhysicalMaterial({ color: tint, metalness: 0.2, roughness: 0.01, transparent: true, opacity: 0.22, clearcoat: 1, clearcoatRoughness: 0, iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [260, 420], envMapIntensity: power, depthWrite: false })
   cap(1.7, 0.92, 0.28, coat('#5a2a88', 1.4)); cap(2.3, 1.3, 0.86, coat('#b01c50', 1.7))
-  const back = new THREE.PointLight('#ff8a6a', 5, 4, 1.8); back.position.set(0, 0, 0.6); barrel.add(back)
   function pose(p, t) {
     const k = settle(-0.62, 0, p), l = ease(0.03, 0.56, p)
     all.position.set(mix(-1, 0, k) * (1 - l), mix(1.5, 0, k), mix(-17, 0, k) + l * 9.6)
