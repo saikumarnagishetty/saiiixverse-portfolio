@@ -68,7 +68,7 @@ async function start3d() {
     const line = (points) => new THREE.CatmullRomCurve3(points, false, 'centripetal')
     return { at: line([a.at, ...via.map((v) => v[0]), s.at]), turn: line([turn(a.at, a.look), ...via.map((v) => turn(...v)), turn(s.at, s.look)]) }
   })
-  const heads = STOPS.map((s) => turn(s.at, s.look)), head = new THREE.Vector3(), doorWords = $('.door .words')
+  const heads = STOPS.map((s) => turn(s.at, s.look)), head = new THREE.Vector3(), doorWords = $('.door .words'), comeIn = $('.come')
   const at = new THREE.Vector3(), look = new THREE.Vector3(), pointer = { x: 0, y: 0, sx: 0, sy: 0 }
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { pointer.x = e.clientX / innerWidth - 0.5; pointer.y = e.clientY / innerHeight - 0.5; wake() } }, { passive: true })
 
@@ -98,7 +98,7 @@ async function start3d() {
     const a = STOPS[i], b = STOPS[Math.min(i + 1, STOPS.length - 1)], x = smooth(f)
     if (f && paths[i + 1]) { paths[i + 1].at.getPoint(x, at); paths[i + 1].turn.getPoint(x, head) } else { at.copy(a.at); head.copy(heads[i]) }
     look.set(Math.sin(head.x) * Math.cos(head.y), Math.sin(head.y), -Math.cos(head.x) * Math.cos(head.y)).multiplyScalar(4).add(at)
-    doorWords.style.opacity = still.matches ? 1 : Math.max(0, 1 - u * 6)
+    doorWords.style.opacity = comeIn.style.opacity = still.matches ? 1 : Math.max(0, 1 - u * 6)
     pointer.sx += (pointer.x - pointer.sx) * 0.06; pointer.sy += (pointer.y - pointer.sy) * 0.06
     camera.position.copy(at); camera.lookAt(look)
     if (!still.matches && !narrow.matches) { camera.translateX(pointer.sx * 0.16); camera.translateY(-pointer.sy * 0.1); camera.lookAt(look) }

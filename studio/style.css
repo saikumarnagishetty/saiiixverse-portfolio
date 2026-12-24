@@ -19,6 +19,7 @@ button { font: inherit; color: inherit; cursor: pointer }
 .bar { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--bar); display: flex; align-items: center; gap: 28px; padding: 0 var(--gutter); background: rgb(6 60 66 / .985) }
 .bar img { display: block; width: 172px; height: auto; margin-top: -8px }
 .bar nav { display: flex; gap: 26px; margin-left: auto; font-size: 17px }
+.bar nav a, .bar .button { white-space: nowrap }
 .bar nav a { text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent }
 .bar nav a:hover { border-color: var(--turmeric) }
 .menu-button { display: none; margin-left: auto; background: none; border: 0; padding: 10px 0 10px 12px; font-weight: 600 }
@@ -78,6 +79,8 @@ dd { margin: 2px 0 0; color: var(--soft) }
 .reach a:hover { color: var(--turmeric) }
 .end { margin-top: 26px }
 
+@media (max-width: 1120px) { .bar { gap: 18px } .bar nav { gap: 17px; font-size: 15.5px } .bar .button { padding: 2px 13px; font-size: 15px } .bar img { width: 146px } }
+
 /* phones: the object above, the words below on their own ground */
 @media (max-width: 899px) {
   :root { --bar: 60px }
@@ -107,6 +110,7 @@ dd { margin: 2px 0 0; color: var(--soft) }
 /* without 3D the page is still complete */
 .no-3d body { background: var(--deep) }
 .no-3d .door { background: var(--turmeric) }
+.no-3d .come { color: var(--ink); background: none; padding: 0 }
 .no-3d .stop { min-height: 0; padding-top: calc(var(--bar) + 40px); padding-bottom: 60px }
 .no-3d .door { min-height: 88svh }
 .no-3d .stop + .stop { margin-top: 0 }

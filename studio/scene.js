@@ -224,9 +224,9 @@ export async function buildStudio(renderer) {
   // ---------------------------------------------------------------- light
   const sky = new THREE.HemisphereLight('#fff6df', '#c98a52', 1.7); scene.add(sky)
   const sun = new THREE.DirectionalLight('#fff0cf', 3.1); sun.position.set(-4.2, 6.4, 6.6); sun.target.position.set(0.3, 1.1, 0); scene.add(sun, sun.target)
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 16 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; sun.shadow.radius = 4
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 16 }); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.04; sun.shadow.radius = 4
   const over = new THREE.SpotLight('#ffe9c4', 0, 14, 1.2, 0.9, 1.1); over.position.set(0.2, 3.3, -3.4); over.target.position.set(0, 0, -5.4); scene.add(over, over.target)
-  over.castShadow = true; over.shadow.mapSize.set(1536, 1536); over.shadow.bias = -0.0006; over.shadow.normalBias = 0.03; over.shadow.radius = 5
+  over.castShadow = true; over.shadow.mapSize.set(1536, 1536); over.shadow.bias = -0.002; over.shadow.normalBias = 0.07; over.shadow.radius = 5
   const dusk = new THREE.PointLight('#ffb765', 0, 7, 1.4); dusk.position.set(-1.7, 1.9, -8.1); scene.add(dusk)
   const lampLight = new THREE.PointLight('#ffc873', 0, 5, 1.5); lampLight.position.set(-0.3, 1.32, -8.0); scene.add(lampLight)
   const key = new THREE.PointLight('#fff1d8', 0, 6, 1.3); key.position.set(2.0, 2.3, -3.6); scene.add(key)
