@@ -12,12 +12,12 @@ const FAR = 11, TALL = 2 * FAR * Math.tan(THREE.MathUtils.degToRad(15)) // how m
 const LOOK = [
   { side: 0.225, lift: 0.01, zoom: 1.1, m: [0.2, 2.05], a: '#5a0716', b: '#1c2536', power: 0.62 },
   { side: 0.2, lift: -0.03, zoom: 1.22, m: [0.2, 2.35], a: '#6b0c20', b: '#24161c', power: 0.55 },
-  { side: 0, lift: -0.055, zoom: 1.5, m: [0.2, 1.95], a: '#26313f', b: '#4a0a18', power: 0.62 },
+  { side: 0, lift: -0.07, zoom: 1.55, m: [0.2, 1.95], a: '#26313f', b: '#4a0a18', power: 0.62 },
   { side: -0.21, lift: -0.02, zoom: 1, m: [0.2, 1.8], a: '#5b2a14', b: '#4a0a1c', power: 0.6 },
   { side: 0.2, lift: -0.02, zoom: 1.16, m: [0.2, 2.1], a: '#560918', b: '#1b2331', power: 0.55 },
   { side: 0, lift: 0.035, zoom: 1.08, m: [0.2, 1.75], a: '#2a2f3b', b: '#560918', power: 0.55 },
   { side: 0.2, lift: 0, zoom: 1, m: [0.2, 1.95], a: '#5a2f1c', b: '#4d0817', power: 0.5 },
-  { side: 0, lift: 0.17, zoom: 1.5, m: [0.22, 2.2], a: '#74091f', b: '#1c2536', power: 0.8 },
+  { side: 0, lift: 0.2, zoom: 1.7, m: [0.22, 2.2], a: '#74091f', b: '#1c2536', power: 0.8 },
 ]
 
 export async function buildStage(canvas, lite) {
@@ -77,9 +77,10 @@ export async function buildStage(canvas, lite) {
     } else x.lamp.intensity = 0
     sets.forEach((s, n) => { if (!s) return; const q = u - n; s.group.visible = Math.abs(q) < 0.72; if (s.group.visible) s.pose(q, t, still) })
     // on a phone the three projects stand closer together
-    const apart = Math.min(3.15, 0.3 * (w / h) * TALL * (narrow ? b.m[1] : 1)), small = Math.min(1, apart / 3); made.sets.forEach((s, n) => { s.position.x = (n - 1) * apart; s.scale.setScalar(small) })
+    const apart = Math.min(3.15 * Math.max(1, narrow ? 1 : 780 / h), 0.3 * (w / h) * TALL * (narrow ? b.m[1] : 1)), small = Math.min(1, apart / 3); made.sets.forEach((s, n) => { s.position.x = (n - 1) * apart; s.scale.setScalar(small) })
 
-    const zoom = narrow ? mix(a.m[1], b.m[1], k) : mix(a.zoom, b.zoom, k) * Math.max(1, 1.42 / (w / h)), side = narrow ? 0 : mix(a.side, b.side, k), lift = narrow ? mix(a.m[0], b.m[0], k) : mix(a.lift, b.lift, k)
+    const low = Math.max(1, 780 / h) // in a low window the objects in the middle get smaller, so they stay clear of the words
+    const zoom = narrow ? mix(a.m[1], b.m[1], k) : mix(a.zoom, b.zoom, k) * Math.max(1, 1.42 / (w / h)) * mix(a.side ? 1 : low, b.side ? 1 : low, k), side = narrow ? 0 : mix(a.side, b.side, k), lift = narrow ? mix(a.m[0], b.m[0], k) : mix(a.lift, b.lift, k)
     const centre = i === 0 ? 1 - ease(0.05, 0.42, f) * (1 - ease(0.55, 0.9, f)) : 1 // while flying through the star it stands in the middle
     camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(15)) * zoom))
     camera.position.set(pointer.sx * 1.3, -pointer.sy * 0.8, FAR); camera.lookAt(0, 0, 0)

@@ -44,7 +44,14 @@ const whereabouts = () => {
 }
 
 async function start3d() {
-  const [{ buildStage }, { fontsReady }] = await Promise.all([import('./scene.js'), import('./screens.js')])
+  const load = () => Promise.all([import('./scene.js'), import('./screens.js')])
+  // Right after an update the new files can take a few seconds to arrive everywhere: then load the page once more.
+  const [{ buildStage }, { fontsReady }] = await load().catch(async (e) => {
+    let again = false; try { again = !sessionStorage.getItem('again'); sessionStorage.setItem('again', 1) } catch {}
+    if (again) { await new Promise((go) => setTimeout(go, 4000)); location.reload(); await new Promise(() => {}) }
+    throw e
+  })
+  try { sessionStorage.removeItem('again') } catch {}
   await fontsReady()
   const stage = await buildStage($('#stage'), narrow.matches || (navigator.hardwareConcurrency ?? 8) < 4)
   await stage.prepare()

@@ -34,7 +34,7 @@ export function buildX(lite) {
   const gold = metal(C.champagne, 0.16)
   put(ring, new THREE.TorusGeometry(3.05, 0.016, 12, 220, Math.PI * 1.72), gold)
   const bead = put(ring, new THREE.SphereGeometry(0.085, 28, 20), metal(C.champagne, 0.1))
-  const lamp = new THREE.PointLight('#ff8f86', 5, 9, 1.8); lamp.position.z = 0.1
+  const lamp = new THREE.PointLight('#ff8f86', 0, 9, 1.8)
 
   /** open: 0 closed, 1 arms far apart. power: how strongly it is lit. */
   function pose(open, t, power = 1, past = 0) {
@@ -44,7 +44,7 @@ export function buildX(lite) {
     ring.scale.setScalar(1 + open * 1.4); ring.rotation.z = t * 0.12 + open * 1.5
     const w = t * 0.35; bead.position.set(Math.cos(w) * 3.05, Math.sin(w) * 3.05, 0)
     wire.color.set('#ff5a5f').multiplyScalar(3.2 * power); spark.material.color.set('#fff4ec').multiplyScalar(mix(0.2, 2.6, power))
-    lamp.intensity = 5 * power + open * 6
+    lamp.intensity = 0.7 * power
   }
   pose(0, 0); return { group: g, body, pose, lamp }
 }
