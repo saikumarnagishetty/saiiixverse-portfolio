@@ -1,0 +1,13 @@
+/*
+  X-Content-Type-Options: nosniff
+/agent/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+/agent/leads.html
+  ! Access-Control-Allow-Origin
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+/agent/leads
+  ! Access-Control-Allow-Origin
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer

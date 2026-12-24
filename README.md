@@ -32,6 +32,35 @@ Edit `src/content.js`:
 
 The motion studio intentionally labels its showreel **coming soon** rather than pretending a video exists. The 3D visual is a procedural scene, not an external asset. No IRMS project is included.
 
+## AI agent ("Talk to our agent")
+
+Visitors talk to an AI in Telugu, Hindi or English, or type. It runs on Cloudflare, so no computer has to be on.
+
+- `worker/clients.js`: what the agent knows (services, facts, prices, limits). One entry per business.
+- `public/agent/`: the button, the voice call, and `leads.html` for the owner.
+- `worker/`: gives out a temporary Gemini key for each call, answers typed messages, stores leads and transcripts.
+
+**Secrets** (Cloudflare dashboard > Workers & Pages > saiiixverse-portfolio > Settings > Variables and Secrets, type *Secret*):
+
+| Name | What |
+|---|---|
+| `GEMINI_API_KEY` | key from Google AI Studio |
+| `AGENT_ADMIN_PASSWORD` | your own password for `/agent/leads.html`, 12 or more characters |
+
+Never put a key in this repository.
+
+**Test, then go live.** With `"AGENT_MODE": "test"` in `wrangler.jsonc` the button shows only at `/?agent=test`. Change it to `"live"` for everyone.
+With a free Gemini key, Google may use the conversations to improve its products, and its terms ask not to send personal information. Names and numbers are therefore typed into a box that goes only to this site's own storage. For regular customer use, switch to a paid key and set `"GEMINI_TIER": "paid"`.
+
+**If something fails:** voice moves to the next Gemini voice model, then to typing (two models), then to the number form.
+
+**Limits per day** (in `clients.js`): 3 calls per visitor, 30 calls in all, 2 minutes per call. Conversations without a number are deleted after 30 days, leads after a year.
+
+**Another website:** add a client in `worker/clients.js` with its address in `origins`, then paste
+`<script type="module" src="https://THIS-SITE/agent/agent.js" data-agent="CLIENT-ID"></script>` into that site.
+
+`npm test` checks the price rules, phone numbers and client facts.
+
 ## Accessibility & performance
 
 - Semantic sections, keyboard-accessible links, responsive navigation and reduced-motion support.

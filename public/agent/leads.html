@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Agent leads</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#0d0c13;--raise:#17141f;--line:#383246;--text:#f4f1ff;--soft:#b3abc6;--mark:#a58bff}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ink);color:var(--text);font:16px/1.55 'DM Sans',system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:28px 18px 80px}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:6px}
+h1{font-size:26px;letter-spacing:-.02em;flex:1}
+.soft{color:var(--soft);font-size:14.5px}
+.b{border:1px solid var(--line);background:var(--raise);border-radius:10px;padding:8px 14px;cursor:pointer;text-decoration:none;color:var(--text);display:inline-block}
+.b:hover{border-color:var(--mark)}
+.go{background:#e9e3ff;color:#15101f;border-color:#e9e3ff;font-weight:700}
+input,select{background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+#login{max-width:340px;margin:14vh auto 0;display:grid;gap:14px}
+#login input{width:100%;margin-top:6px}
+.err{color:#ffb4bf}
+.tabs{display:flex;gap:8px;margin:20px 0 14px;flex-wrap:wrap}
+.tabs [aria-pressed=true]{border-color:var(--mark);background:#241c3f}
+ul{list-style:none;padding:0;display:grid;gap:12px}
+li{border:1px solid var(--line);border-radius:14px;background:var(--raise);padding:16px 18px}
+.head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline}
+.head strong{font-size:18px}
+.chip{font-size:13px;border:1px solid var(--line);border-radius:20px;padding:1px 10px;color:var(--soft)}
+.high{border-color:#4fbf8b;color:#9fe6c4}
+.does{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.does .b,.does select{padding:6px 12px;font-size:14.5px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin-top:10px;font-size:15px}
+dt{color:var(--soft)}
+dd{overflow-wrap:anywhere}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;color:#cbbcff}
+.talk p{margin-top:9px;overflow-wrap:anywhere}
+.talk b{color:#63e4e8;font-weight:700}
+.talk .ai b{color:var(--mark)}
+.none{border:1px dashed var(--line);border-radius:14px;padding:44px 20px;text-align:center;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+  <form id="login" hidden>
+    <h1>Agent leads</h1>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <p class="err" role="alert" hidden></p>
+    <button class="b go">Sign in</button>
+  </form>
+  <section id="app" hidden>
+    <div class="top"><h1>Agent leads</h1><select id="client" aria-label="Business" hidden></select><button class="b" id="fresh">Refresh</button><button class="b" id="out">Sign out</button></div>
+    <p class="soft" id="today"></p>
+    <p class="err" role="alert" id="oops" hidden></p>
+    <div class="tabs" role="group" aria-label="Show"><button class="b" data-show="leads" aria-pressed="true">Left a number</button><button class="b" data-show="all" aria-pressed="false">All conversations</button></div>
+    <ul id="list"></ul>
+    <p class="none" id="none" hidden></p>
+  </section>
+</main>
+<script type="module">
+const $ = (q) => document.querySelector(q)
+const make = (name, props = {}, ...children) => { const e = Object.assign(document.createElement(name), props); e.append(...children.filter((c) => c != null)); return e }
+let client = '', data = null, show = 'leads'
+
+async function api(route, { method = 'GET', body } = {}) {
+  const url = new URL(`/api/agent/owner/${route}`, location.origin)
+  if (client) url.searchParams.set('client', client)
+  const res = await fetch(url, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body && JSON.stringify(body) })
+  const out = await res.json().catch(() => ({ error: 'failed' }))
+  if (res.status === 401 && route !== 'login') signIn()
+  if (!res.ok) throw Object.assign(new Error(out.error), { code: out.error })
+  return out
+}
+function signIn() { $('#app').hidden = true; $('#login').hidden = false; $('#login input').focus() }
+const oops = (e) => { $('#oops').textContent = `That did not work (${e.message}). Try again.`; $('#oops').hidden = false }
+const when = (ms) => new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+const KIND = { call: 'Voice call', chat: 'Chat', form: 'Form' }
+const STATUS = { new: 'New', called: 'Called', won: 'Won', closed: 'Closed' }
+
+function card(t) {
+  const s = t.summary ?? {}
+  const facts = [['Wants', s.need], ['Business', s.business], ['Call them', s.callback], ['Next step', s.next_step], ['Message', t.wants]].filter(([, v]) => v)
+  const said = t.lines.length
+  return make('li', {},
+    make('div', { className: 'head' },
+      make('strong', { textContent: t.name || t.phone || 'No name' }), t.name && t.phone ? make('span', { textContent: t.phone }) : null,
+      make('span', { className: 'soft', textContent: `${when(t.started)} · ${KIND[t.kind]}${t.seconds ? ` · ${Math.floor(t.seconds / 60)}:${String(t.seconds % 60).padStart(2, '0')}` : ''}` }),
+      s.interest === 'high' ? make('span', { className: 'chip high', textContent: 'Very interested' }) : null,
+      t.test ? make('span', { className: 'chip', textContent: 'Test' }) : null),
+    s.summary ? make('p', { textContent: s.summary, style: 'margin-top:8px' }) : null,
+    facts.length ? make('dl', {}, ...facts.flatMap(([k, v]) => [make('dt', { textContent: k }), make('dd', { textContent: v })])) : null,
+    make('div', { className: 'does' },
+      t.phone ? make('a', { className: 'b go', href: `tel:${t.phone}`, textContent: 'Call' }) : null,
+      t.phone ? make('a', { className: 'b', href: `https://wa.me/${t.phone.replace('+', '')}`, target: '_blank', rel: 'noopener noreferrer', textContent: 'WhatsApp' }) : null,
+      make('select', { ariaLabel: 'Status', onchange: (e) => api(`status?id=${t.id}`, { method: 'POST', body: { status: e.target.value } }).then(() => { t.status = e.target.value }, oops) },
+        ...Object.entries(STATUS).map(([v, l]) => make('option', { value: v, textContent: l, selected: v === t.status }))),
+      make('button', { className: 'b', textContent: 'Delete', onclick: async () => { if (confirm('Delete this conversation? This cannot be undone.')) await api(`talks?id=${t.id}`, { method: 'DELETE' }).then(load, oops) } })),
+    said ? make('details', {}, make('summary', { textContent: `Full transcript (${said} line${said > 1 ? 's' : ''})` }),
+      make('div', { className: 'talk' }, ...t.lines.map((l) => make('p', { className: l.who },
+        make('b', { textContent: l.who === 'ai' ? 'AI: ' : 'Customer: ' }), l.text + (l.cut ? ' (interrupted)' : ''),
+        l.blocked ? make('span', { className: 'soft', textContent: ` (stopped by the price check: ${l.blocked})` }) : null)))) : null)
+}
+
+function draw() {
+  const rows = data.talks.filter((t) => show === 'all' || t.phone)
+  $('#list').replaceChildren(...rows.map(card))
+  $('#none').hidden = rows.length > 0
+  $('#none').textContent = show === 'all' ? 'No conversations yet.' : 'Nobody has left a number yet. See All conversations for the rest.'
+  document.querySelectorAll('[data-show]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === show))
+  $('#today').textContent = `Today: ${data.today.calls} of ${data.limits?.callsPerDay} calls, ${data.today.messages} chat messages. ${data.mode === 'live' ? 'The button is live for everyone.' : 'Test view: only you see the button, at /?agent=test.'}`
+}
+
+async function load() {
+  data = await api('talks')
+  client = data.client
+  $('#client').hidden = data.clients.length < 2
+  $('#client').replaceChildren(...data.clients.map(([v, l]) => make('option', { value: v, textContent: l, selected: v === client })))
+  $('#login').hidden = $('#oops').hidden = true
+  $('#app').hidden = false
+  draw()
+}
+
+$('#login').onsubmit = async (e) => {
+  e.preventDefault()
+  const err = $('#login .err')
+  err.hidden = true
+  try {
+    await api('login', { method: 'POST', body: { password: e.target.password.value } })
+    e.target.reset()
+    await load()
+  } catch (x) {
+    err.textContent = { password: 'That password is not right.', tries: 'Too many tries today. Come back tomorrow.', no_password: 'Add AGENT_ADMIN_PASSWORD (12 or more characters) in Cloudflare first.' }[x.code] ?? 'That did not work. Try again.'
+    err.hidden = false
+  }
+}
+$('#fresh').onclick = () => load().catch(oops)
+$('#out').onclick = () => api('logout', { method: 'POST' }).finally(signIn)
+$('#client').onchange = (e) => { client = e.target.value; load().catch(oops) }
+document.querySelectorAll('[data-show]').forEach((b) => { b.onclick = () => { show = b.dataset.show; draw() } })
+load().catch((e) => { if (e.code !== 'login') signIn() })
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  // The website and its AI agent. Cloudflare runs `npm run build` and then deploys this.
+  "name": "saiiixverse-portfolio",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/agent/*"]
+  },
+  // Leads, transcripts and daily limits. Created by Cloudflare on the first deploy (free plan).
+  "durable_objects": { "bindings": [{ "name": "AGENT_STORE", "class_name": "AgentStore" }] },
+  "migrations": [{ "tag": "agent-v1", "new_sqlite_classes": ["AgentStore"] }],
+  "vars": {
+    // "test": the button shows only at /?agent=test.  "live": every visitor sees it.
+    "AGENT_MODE": "test",
+    // "free": Google may use what is said to improve its products.  "paid": it does not.
+    "GEMINI_TIER": "free"
+  }
+  // Secrets are never written here. Add them in the Cloudflare dashboard:
+  //   GEMINI_API_KEY         key from Google AI Studio
+  //   AGENT_ADMIN_PASSWORD   password for /agent/leads.html (12 or more characters)
+}

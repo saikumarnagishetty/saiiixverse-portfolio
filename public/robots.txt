@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /agent/leads
+Disallow: /api/
 
 Sitemap: https://saiiixverse-portfolio.nagishettysaikumarpatel.workers.dev/sitemap.xml
