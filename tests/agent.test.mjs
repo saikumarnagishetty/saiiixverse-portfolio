@@ -31,14 +31,14 @@ test('the good part before a problem is kept, and an unfinished number waits', (
 })
 
 test('phone numbers', () => {
-  for (const [raw, out] of [['93984 38637', '+919398438637'], ['+91 93984-38637', '+919398438637'], ['09398438637', '+919398438637'],
+  for (const [raw, out] of [['98765 43210', '+919876543210'], ['+91 98765-43210', '+919876543210'], ['09876543210', '+919876543210'],
     ['+1 415 555 0100', '+14155550100'], ['12345', null], ['5398438637', null], ['+91 12345 67890', null], ['', null], [null, null]]) {
     assert.equal(phoneNumber(raw), out, String(raw))
   }
 })
 
 test('numbers and emails are not sent to Google', () => {
-  const out = withoutContacts('call 93984 38637 or a.b@site.in, budget 5000')
+  const out = withoutContacts('call 98765 43210 or a.b@site.in, budget 5000')
   assert.ok(!/\d{5}/.test(out.replace(/\s/g, '').replace('5000', '')) && !out.includes('@') && out.includes('5000'))
 })
 

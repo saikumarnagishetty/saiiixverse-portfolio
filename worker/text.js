@@ -1,4 +1,4 @@
-/** "+919398438637", or null. Ten digits are read as an Indian mobile number. */
+/** "+919876543210", or null. Ten digits are read as an Indian mobile number. */
 export function phoneNumber(raw) {
   const text = String(raw ?? '').trim()
   const digits = text.replace(/\D/g, '')
