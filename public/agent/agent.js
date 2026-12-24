@@ -39,50 +39,54 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--mark);outline-offset:2px}
 [hidden]{display:none!important}
-.open{position:fixed;z-index:1001;right:clamp(14px,3vw,40px);bottom:calc(var(--lift,16px) + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:14px 20px;border-radius:40px;background:#17122a;border:1px solid var(--mark);color:var(--text);font-weight:700;font-size:15px;box-shadow:0 6px 30px #10082790}
+.open{position:fixed;z-index:1001;right:clamp(14px,3vw,40px);bottom:calc(var(--lift,16px) + env(safe-area-inset-bottom));display:flex;align-items:center;gap:7px;min-height:38px;padding:0 14px 0 11px;border-radius:40px;background:#17122a;border:1px solid var(--mark);color:var(--text);font-weight:600;font-size:13px;box-shadow:0 4px 18px #10082780}
+.open svg{width:16px;height:16px}
 .open:hover{background:#261d45}
-.panel{position:fixed;z-index:1002;right:clamp(14px,3vw,40px);bottom:calc(16px + env(safe-area-inset-bottom));width:392px;height:min(660px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 70px #000a;font-size:15px;line-height:1.5}
-header{display:flex;align-items:center;gap:12px;padding:14px 12px 14px 18px;border-bottom:1px solid var(--line)}
+.panel{position:fixed;z-index:1002;right:clamp(14px,3vw,40px);bottom:calc(16px + env(safe-area-inset-bottom));width:min(320px,calc(100vw - 28px));max-height:min(440px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 14px 44px #0009;font-size:14px;line-height:1.45}
+header{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 14px;border-bottom:1px solid var(--line)}
 header div{flex:1;min-width:0}
-header strong{display:block;font-size:16px;font-weight:700}
-header span{font-size:13px;color:var(--soft)}
+header strong{display:block;font-size:14px;font-weight:700}
+header span{display:block;font-size:12px;color:var(--soft)}
 .round{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--soft);flex:none}
 .round:hover{background:var(--raise);color:var(--text)}
-.log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px;display:flex;flex-direction:column;gap:10px}
-.log p{max-width:86%;padding:10px 14px;border-radius:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+.log{flex:0 1 auto;min-height:76px;overflow-y:auto;overscroll-behavior:contain;padding:12px;display:flex;flex-direction:column;gap:8px}
+.log>*{flex:none}
+.log p{max-width:90%;padding:8px 11px;border-radius:12px;overflow-wrap:anywhere;white-space:pre-wrap}
 .ai{align-self:flex-start;background:var(--raise)}
 .visitor{align-self:flex-end;background:#3b2c70}
-.note{align-self:center;max-width:100%!important;text-align:center;font-size:14px;color:#f3d9a4;padding:4px 8px!important}
+.note{align-self:center;max-width:100%!important;text-align:center;font-size:13px;color:#f3d9a4;padding:4px 8px!important}
 .wait::after{content:'…';animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:.2}}
-.langs{display:flex;gap:8px;flex-wrap:wrap}
-.langs button{padding:7px 14px;border:1px solid var(--line);border-radius:20px;font-size:14px;color:var(--soft)}
+.langs{display:flex;gap:6px;flex-wrap:wrap}
+.langs button{padding:5px 11px;border:1px solid var(--line);border-radius:20px;font-size:13px;color:var(--soft)}
 .langs button[aria-pressed=true]{border-color:var(--mark);color:var(--text);background:var(--raise)}
-form.number{margin:0 14px 12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--raise);display:grid;gap:10px;grid-template-columns:1fr 1fr}
-form.number b{grid-column:1/-1;font-size:15px}
+form.number{flex:none;margin:0 12px 10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--raise);display:grid;gap:8px;grid-template-columns:1fr 1fr}
+form.number b{grid-column:1/-1;font-size:14px}
 form.number label{font-size:13px;color:var(--soft);min-width:0}
-input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px}
 input::placeholder{color:#857d99}
 form.number input{margin-top:4px;color:var(--text)}
 form.number button{grid-column:1/-1}
 .err{grid-column:1/-1;color:#ffb4bf;font-size:14px}
-.go{display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 18px;border-radius:12px;background:var(--go);color:var(--go-ink);font-weight:700}
+.go{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 13px;border-radius:10px;background:var(--go);color:var(--go-ink);font-weight:700}
 .go:hover{background:#fff}
 .go:disabled{opacity:.55;cursor:default}
-.call{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);background:var(--raise)}
-.call canvas{width:64px;height:34px;flex:none}
-.call div{flex:1;min-width:0;font-size:14px}
-.call time{display:block;color:var(--soft);font-variant-numeric:tabular-nums;font-size:13px}
-.end{background:#c93a50;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:8px;align-items:center;font-weight:700}
+.call{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--raise)}
+.call canvas{width:46px;height:24px;flex:none}
+.call div{flex:1;min-width:0;font-size:13px;line-height:1.3}
+.call time{display:block;color:var(--soft);font-variant-numeric:tabular-nums;font-size:12px}
+.end{background:#c93a50;color:#fff;border-radius:10px;min-height:40px;padding:0 11px;display:flex;gap:6px;align-items:center;font-weight:700}
+.end svg,.talk svg{width:17px;height:17px}
 .end:hover{background:#dd4d63}
-.write{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
-.talk{width:100%;margin-bottom:0}
-.start{padding:0 14px 12px}
-.link{color:var(--soft);font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:2px 16px 8px;text-align:left}
-.call+.write,.call:not([hidden])~.fine{padding-top:10px}
+.write{flex:none;display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
+.write input{flex:1;min-width:0}
+.write .send{background:var(--raise);color:var(--text)}
+.write .send:hover{background:#2b2640}
+.link{color:var(--soft);flex:none;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:0 13px 6px;text-align:left}
+.call:not([hidden])~.fine{padding-top:8px}
 .link:hover{color:var(--text)}
-.fine{padding:2px 16px 12px;font-size:12.5px;color:var(--soft)}
-@media(max-width:520px){.panel{inset:auto 0 0;width:auto;height:min(680px,92dvh);border-radius:18px 18px 0 0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom)}.open{font-size:14px;padding:12px 17px}}
+.fine{flex:none;padding:0 13px 10px;font-size:11.5px;line-height:1.4;color:var(--soft)}
+@media(max-width:520px){.open{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.wait::after{animation:none}}
 `
 
@@ -105,10 +109,9 @@ function build(info) {
         <label>Name<input name="name" autocomplete="name" maxlength="80"></label>
         <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="98765 43210"></label>
         <p class="err" role="alert" hidden></p><button class="go">Ask for a call</button></form>
-      <div class="start"><button class="go talk">${MIC}<span>Talk</span></button></div>
       <div class="call" hidden><canvas width="128" height="68" aria-hidden="true"></canvas><div><span class="state" aria-live="polite"></span><time></time></div>
         <button class="round mute" aria-label="Mute" aria-pressed="false">${MIC}</button><button class="end">${HANG}<span>End</span></button></div>
-      <form class="write"><input name="text" aria-label="Your question" placeholder="Or type here" maxlength="500" autocomplete="off"><button class="go" aria-label="Send">${SEND}</button></form>
+      <form class="write"><button type="button" class="go talk">${MIC}<span>Talk</span></button><input name="text" aria-label="Your question" placeholder="Or type here" maxlength="500" autocomplete="off"><button class="go send" aria-label="Send">${SEND}</button></form>
       <button class="link">Leave my number</button>
       <p class="fine"></p>
     </section>`
@@ -122,7 +125,7 @@ function build(info) {
 
   $('strong').textContent = `${info.name} assistant`
   $('form.number b').textContent = `${info.owner} will call you`
-  $('.fine').textContent = `Google Gemini processes this conversation${info.tier === 'free' ? ' and Google may use it to improve its products' : ''}. We keep it so ${info.owner} can follow up. Please do not share private details.`
+  $('.fine').textContent = `Google Gemini processes this chat${info.tier === 'free' ? ' and Google may use it to improve its products' : ''}. We keep it so ${info.owner} can follow up. Please share no private details.`
 
   const bottom = () => { log.scrollTop = log.scrollHeight }
   const add = (cls, text, before) => {
@@ -165,7 +168,7 @@ function build(info) {
     bottom()
   }
   if (!info.ai) {
-    $('.start').hidden = write.hidden = langs.hidden = true
+    write.hidden = langs.hidden = true
     hello.textContent = `Hello! Leave your number and ${info.owner} will call you.`
     askNumber()
     if (info.missing) note(`Test view: the AI is off until ${info.missing} is added in Cloudflare.`)
@@ -175,7 +178,7 @@ function build(info) {
 
   const showCall = (on) => {
     $('.call').hidden = !on
-    $('.start').hidden = write.hidden = on
+    write.hidden = on
     if (on) $('.link').hidden = true
     else askNumber(!numberForm.hidden)
   }
@@ -255,7 +258,6 @@ function build(info) {
       showCall(false)
       $('.mute').setAttribute('aria-pressed', 'false')
       $('.mute').innerHTML = MIC
-      $('.talk span').textContent = 'Talk again'
       if (reason && !numberForm.dataset.done) askNumber()
       if (reason === 'lost') note('The connection was lost. You can call again, or type here.')
     }
