@@ -8,13 +8,16 @@ const TEXT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']
 const base = (env) => env.GEMINI_API_BASE || 'https://generativelanguage.googleapis.com/v1beta'
 const socket = (env) => env.GEMINI_WS || 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained'
 
+/** A pasted key often brings a space, a line break, quotes or its own name along. */
+export const tidyKey = (key) => String(key ?? '').trim().replace(/^GEMINI_API_KEY\s*=\s*/, '').replace(/^["'\s]+|["'\s]+$/g, '')
+
 export class AiUnavailable extends Error {}
 
 async function post(env, path, body, ms = 12000) {
   let res
   try {
     res = await fetch(`${base(env)}/${path}`, {
-      method: 'POST', headers: { 'x-goog-api-key': env.GEMINI_API_KEY, 'content-type': 'application/json' },
+      method: 'POST', headers: { 'x-goog-api-key': tidyKey(env.GEMINI_API_KEY), 'content-type': 'application/json' },
       body: JSON.stringify(body), signal: AbortSignal.timeout(ms),
     })
   } catch (e) {

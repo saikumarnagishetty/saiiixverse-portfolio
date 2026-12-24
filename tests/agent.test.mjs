@@ -53,3 +53,8 @@ test('every client says it is an AI and has complete facts', () => {
   }
   assert.equal(scriptOf('నమస్కారం sir'), 'te')
 })
+
+test('a badly pasted key is tidied', async () => {
+  const { tidyKey } = await import('../worker/gemini.js')
+  for (const pasted of ['abc-123', ' abc-123\n', '"abc-123"', 'GEMINI_API_KEY="abc-123" ']) assert.equal(tidyKey(pasted), 'abc-123')
+})
