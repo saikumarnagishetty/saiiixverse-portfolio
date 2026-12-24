@@ -16,11 +16,11 @@ const LOOK = [
   { side: -0.21, lift: -0.02, zoom: 1, m: [0.2, 1.8], a: '#5b2a14', b: '#4a0a1c', power: 0.6 },
   { side: 0.2, lift: -0.02, zoom: 1.16, m: [0.2, 2.1], a: '#560918', b: '#1b2331', power: 0.55 },
   { side: 0, lift: 0.035, zoom: 1.08, m: [0.2, 1.75], a: '#2a2f3b', b: '#560918', power: 0.55 },
-  { side: 0.2, lift: 0, zoom: 1, m: [0.2, 1.95], a: '#5a2f1c', b: '#4d0817', power: 0.5 },
+  { side: 0.205, lift: 0, zoom: 1.12, m: [0.2, 2.35], a: '#54101c', b: '#4a2a16', power: 0.6 },
   { side: 0, lift: 0.2, zoom: 1.7, m: [0.22, 2.2], a: '#74091f', b: '#1c2536', power: 0.8 },
 ]
 
-export async function buildStage(canvas, lite) {
+export async function buildStage(canvas, lite, skills) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false })
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.setClearColor('#070608')
   const scene = new THREE.Scene(), sky = backdrop(); scene.add(sky.mesh); scene.environment = lamps(renderer)
@@ -28,7 +28,7 @@ export async function buildStage(canvas, lite) {
   const key = new THREE.DirectionalLight('#fff1e2', 1.5); key.position.set(-3, 5, 6); const rim = new THREE.DirectionalLight('#ff4058', 2.4); rim.position.set(4, 1.5, -4); scene.add(key, rim)
 
   const x = buildX(lite), shops = businesses(lite), made = built(lite)
-  const sets = [null, phone(lite), laptop(lite), lens(lite), shops, made, await portrait()]
+  const sets = [null, phone(lite), laptop(lite), lens(lite), shops, made, await portrait(skills)]
   scene.add(x.group, x.lamp); for (const s of sets) if (s) scene.add(s.group)
 
   // dust in the light; it streams past while the visitor moves on
@@ -43,6 +43,8 @@ export async function buildStage(canvas, lite) {
 
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: lite ? 2 : 4 })
   const composer = new EffectComposer(renderer, target), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.34, 0.8, 1)
+  // a tiny highlight can be thousands of times brighter than white; without this limit it shows as a square
+  bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragmentShader.replace(/(vec4 texel = texture2D\( tDiffuse, vUv \);)/, '$1 texel = min(texel, vec4(7.));')
   const full = bloom.setSize.bind(bloom); bloom.setSize = (a, b) => full(a / 2, b / 2) // a glow is soft anyway
   const film = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, light: { value: 1 }, t: { value: 0 } },
@@ -101,5 +103,5 @@ export async function buildStage(canvas, lite) {
     scene.traverse((o) => { if (o.isGroup) o.visible = true }); await renderer.compileAsync(scene, camera)
     resize(48, 32, 1); for (let n = 0; n < LOOK.length; n++) { draw(n, 1, { narrow: false, still: true, pointer: { sx: 0, sy: 0 }, born: 1 }); await new Promise((go) => setTimeout(go)) }
   }
-  return { prepare, parts: { composer, bloom, film, sky, dust, target, scene, renderer }, draw, resize, camera, tiles: shops.tiles, pick: shops.pick, renderer }
+  return { prepare, parts: { composer, bloom, film, sky, dust, target, scene, renderer }, draw, resize, camera, tiles: shops.tiles, pick: shops.pick, choose: sets[6].choose, renderer }
 }

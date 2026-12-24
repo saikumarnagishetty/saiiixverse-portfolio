@@ -170,27 +170,52 @@ export function built(lite) {
 }
 
 // ---------------------------------------------------------------- Sai
-export async function portrait() {
+export async function portrait(groups) {
   const g = new THREE.Group(), map = await S.picture('/hero.png')
   const m = new THREE.ShaderMaterial({
-    transparent: true, uniforms: { map: { value: map }, on: { value: 0 }, sweep: { value: 0 } },
+    transparent: true, depthWrite: false, uniforms: { map: { value: map }, on: { value: 0 }, sweep: { value: 0 } },
     vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `varying vec2 v; uniform sampler2D map; uniform float on, sweep;
-      void main(){ vec4 c = texture2D(map, v); float a = c.a; vec3 q = c.rgb / max(a, .001); q = c.rgb;
-        float g = dot(q, vec3(.3, .59, .11)); q = mix(vec3(g), q, .86); q = pow(q, vec3(1.22)) * vec3(1.05, .98, .93);
-        float light = mix(.5, 1.12, smoothstep(.95, .1, v.x)) * mix(.2, 1., smoothstep(.0, .42, v.y));
-        float right = 0., left = 0.; for (int i = 1; i < 6; i++) { float o = float(i) * .0034; right += 1. - texture2D(map, v + vec2(o, o * .4)).a; left += 1. - texture2D(map, v + vec2(-o, o * .4)).a; } right = right / 5. * a; left = left / 5. * a;
-        vec3 rim = (right * vec3(.95, .06, .12) + left * vec3(.5, .36, .24)) * smoothstep(.0, .5, v.y); rim *= .35 + g * 1.6;
+      void main(){ vec4 c = texture2D(map, v); float a = c.a; vec3 q = c.rgb;
+        float g = dot(q, vec3(.3, .59, .11)); q = mix(vec3(g), q, .88); q = pow(q, vec3(1.2)) * vec3(1.04, .985, .94);
+        float light = mix(.55, 1.12, smoothstep(.95, .1, v.x)) * mix(.2, 1., smoothstep(.0, .42, v.y));
+        float right = 0., left = 0.; for (int i = 1; i < 5; i++) { float o = float(i) * .0024; right += 1. - texture2D(map, v + vec2(o, o * .4)).a; left += 1. - texture2D(map, v + vec2(-o, o * .4)).a; } right = right / 4. * a; left = left / 4. * a;
+        vec3 rim = (right * vec3(.62, .05, .09) + left * vec3(.4, .3, .2)) * smoothstep(.0, .5, v.y) * (.3 + g);
         float s = smoothstep(.22, .0, abs(v.x - v.y * .25 - sweep));
-        gl_FragColor = vec4(q * light * 1.02 + rim + q * s * .7, a * on * smoothstep(.0, .1, v.y)); }`,
+        float top = 1. - smoothstep(.945, .998, v.y + .012 * sin(v.x * 60.)); // the photo ends just above the hair: let it melt into the dark
+        gl_FragColor = vec4((q * light * 1.02 + rim + q * s * .7) * mix(.25, 1., top), a * on * smoothstep(.0, .1, v.y) * top); }`,
   })
-  const bars = [[-2.1, 5.4, '#ff3a50', 1.5], [2.15, 5.4, '#ffdcb6', 1.3], [2.42, 4.2, '#ffdcb6', 0.7]].map(([x, h, c, p]) => put(g, new THREE.CapsuleGeometry(0.024, h, 6, 12), glow(c, p), [x, 0, -1.3]))
   const him = put(g, new THREE.PlaneGeometry(4.7, 4.7), m, [0, -0.55, 0])
-  function pose(p, t) {
+
+  // Every skill is a small bar of glass on a belt around him. The chosen kind comes forward and lights up.
+  const belt = group(g), pills = [], edge = metal(C.champagne, 0.22), all = groups.flat().length
+  const dark = new THREE.Color('#170a0f'), red = new THREE.Color('#a5122f'), dim = new THREE.Color('#d8c8b4').multiplyScalar(0.62), bright = new THREE.Color('#fffaf4').multiplyScalar(1.25)
+  const place = (j, n) => { const rows = Math.max(3, Math.ceil(n / 2)), row = Math.floor(j / 2), y = 1.5 + (rows - 3) * 0.6 - row * (rows > 3 ? 0.74 : 0.82); return [(j % 2 ? 1 : -1) * (2.12 - Math.max(0, y - 0.1) ** 2 * 0.13), y] } // left and right of his head
+  const total = groups.flat().reduce((n, t) => n + t.length + 4.4, 0); let along = 0
+  groups.forEach((names, k) => names.forEach((name, j) => {
+    const t = S.label(name), w = 0.4 * t.wide, hold = group(belt), share = (name.length + 4.4) / total
+    const face = gloss('#170a0f', 0.09), text = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })
+    put(hold, plate(rounded(w, 0.46, 0.225), 0.15, 0.055, 6), face); put(hold, plate(rounded(w + 0.025, 0.485, 0.238), 0.035, 0.012, 3), edge)
+    put(hold, new THREE.PlaneGeometry(w, 0.4), text, [0, 0, 0.078]); put(hold, new THREE.PlaneGeometry(w, 0.4), text, [0, 0, -0.078]).rotation.y = Math.PI
+    pills.push({ hold, face, text, k, spot: place(j, names.length), angle: (along + share / 2) * Math.PI * 2, on: 0, quick: 3.2 + (j % 4) * 0.55, n: pills.length }); along += share
+  }))
+  let chosen = 0, last = 0
+  const goal = new THREE.Vector3()
+  function pose(p, t, still) {
+    const dt = clamp(t - last, 0, 0.1); last = t
     const k = settle(-0.6, 0, p), l = ease(0.05, 0.55, p)
     g.position.set(0, 0, mix(-7, 0, k) + l * 2); g.rotation.y = mix(0.7, 0, k) + Math.sin(t * 0.35) * 0.03
     m.uniforms.on.value = ease(-0.45, -0.05, p) * (1 - ease(0.1, 0.5, p)); m.uniforms.sweep.value = mix(-0.6, 1.9, ease(-0.4, 0.12, p)); him.position.y = -0.55 - l * 0.4
-    bars.forEach((b, i) => { b.scale.y = settle(-0.5 + i * 0.08, -0.05 + i * 0.05, p); b.position.y = l * (3 + i) })
+    for (const o of pills) {
+      const want = o.k === chosen ? 1 : 0; o.on += (want - o.on) * (still || dt > 0.09 ? 1 : 1 - Math.exp(-dt * o.quick))
+      const e = o.on * o.on * (3 - 2 * o.on), a = o.angle + t * 0.1 + (1 - k) * 3 + l * 2, r = 2.95 + l * 3, s = settle(-0.5 + (o.n / all) * 0.35, 0.02, p)
+      goal.set(Math.sin(a) * r, -1.12 - Math.cos(a) * 0.42 + Math.sin(a) * 0.16, Math.cos(a) * r * 0.62)
+      const lift = Math.sin(e * Math.PI) * 0.8 // around him, not through him
+      o.hold.position.set(mix(goal.x, o.spot[0], e) + Math.sign(o.spot[0]) * lift * 0.6, mix(goal.y, o.spot[1] + Math.sin(t * 0.9 + o.n) * 0.05, e), mix(goal.z, 0.75, e) + lift)
+      o.hold.rotation.set(mix(0.06, 0, e), mix(Math.atan2(Math.sin(a), Math.cos(a)), -Math.sign(o.spot[0]) * 0.2, e) + Math.sin(e * Math.PI) * 1.2, mix(-0.05, Math.sin(t * 0.7 + o.n) * 0.03, e))
+      o.hold.scale.setScalar(Math.max(0.001, mix(0.62, 1.12, e) * s * (1 - l * 0.6)))
+      o.face.color.copy(dark).lerp(red, e); o.face.emissive.copy(red).multiplyScalar(e * 0.35); o.face.envMapIntensity = mix(0.45, 1, e); o.text.color.copy(dim).lerp(bright, e)
+    }
   }
-  return { group: g, pose }
+  return { group: g, pose, choose: (i) => { chosen = i } }
 }

@@ -87,4 +87,9 @@ export const ICONS = ['tooth', 'gym', 'home', 'plate', 'scissors', 'book', 'hang
 export const icon = (name) => canvas(384, 384, (g, w) => {
   g.clearRect(0, 0, w, w); g.translate(w / 2, w / 2); g.scale(1.25, 1.25); g.strokeStyle = '#fff'; g.lineWidth = 9; g.lineCap = g.lineJoin = 'round'; g.beginPath(); icons[name](g); g.stroke()
 })
+/** The name of a skill, as wide as it needs to be. */
+export const label = (text) => {
+  const g = document.createElement('canvas').getContext('2d'); type(g, 64, 560, 110); const w = Math.ceil(g.measureText(text).width) + 104
+  const t = canvas(w, 128, (c) => { c.clearRect(0, 0, w, 128); type(c, 64, 560, 110); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w / 2, 68) }); t.wide = w / 128; return t
+}
 export const picture = (src) => new Promise((ok, no) => new THREE.TextureLoader().load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t) }, undefined, no))

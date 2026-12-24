@@ -23,12 +23,21 @@ const pick = (i) => {
 }
 shopButtons.forEach((b, i) => { b.onclick = () => pick(i) })
 
+// ---------------------------------------------------------------- skills: one kind open at a time
+const kinds = $$('.skills > li'), skills = kinds.map((li) => $('p', li).textContent.split(',').map((s) => s.trim()))
+let onKind = () => {}, kind = 0, byHand = false
+const openKind = (i) => { kind = i; kinds.forEach((li, k) => { li.classList.toggle('open', k === i); $('button', li).setAttribute('aria-expanded', k === i) }); onKind(i) }
+kinds.forEach((li, i) => { $('button', li).onclick = () => { byHand = true; openKind(i) } })
+openKind(0)
+let skillsSeen = false; new IntersectionObserver(([e]) => { skillsSeen = e.isIntersecting }, { threshold: 0.5 }).observe($('.skills'))
+setInterval(() => { if (skillsSeen && !byHand && !still.matches && !document.hidden) openKind((kind + 1) % kinds.length) }, 3600)
+
 // ---------------------------------------------------------------- headings come up word by word
 for (const el of $$('h1, h2')) el.innerHTML = el.textContent.trim().split(/\s+/).map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ')
 $$('dl').forEach((dl) => [...dl.children].forEach((d, i) => d.style.setProperty('--i', i)))
 root.classList.add('js')
 const seen = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target) } }), { threshold: 0.2, rootMargin: '0px 0px -8% 0px' })
-$$('h1, h2, .words > p, dl > div, .buttons, .shops, .reach').forEach((el) => { el.classList.add('come'); seen.observe(el) })
+$$('h1, h2, .words > p, dl > div, .buttons, .shops, .skills, .reach').forEach((el) => { el.classList.add('come'); seen.observe(el) })
 
 // ---------------------------------------------------------------- where the visitor is
 const stops = $$('[data-stop]'), firstWords = $('.hero .words')
@@ -53,8 +62,8 @@ async function start3d() {
   })
   try { sessionStorage.removeItem('again') } catch {}
   await fontsReady()
-  const stage = await buildStage($('#stage'), narrow.matches || (navigator.hardwareConcurrency ?? 8) < 4)
-  await stage.prepare()
+  const stage = await buildStage($('#stage'), narrow.matches || (navigator.hardwareConcurrency ?? 8) < 4, skills)
+  await stage.prepare(); onKind = (i) => { stage.choose(i); wake() }
   onPick = (i) => { stage.pick(i); wake() }
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 }
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !still.matches && !narrow.matches) { pointer.x = e.clientX / innerWidth - 0.5; pointer.y = e.clientY / innerHeight - 0.5; wake() } }, { passive: true })

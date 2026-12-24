@@ -49,8 +49,17 @@ dl { margin-top: 34px }
 dl > div { padding: 15px 0; border-top: 1px solid var(--line) }
 dt { font-weight: 580; font-size: 19px; line-height: 1.35 }
 dd { margin: 3px 0 0; color: var(--smoke); font-size: 17px; line-height: 1.5 }
-.tools > div { display: grid; grid-template-columns: 116px 1fr; gap: 14px; padding: 11px 0 }
-.tools dt { font-size: 16px } .tools dd { margin: 0; font-size: 16px }
+/* skills: big words, the open one shows what is inside */
+.skills { margin-top: 30px; padding: 0; list-style: none }
+.skills button { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; text-align: left; font-size: clamp(26px, min(2.5vw, 4.4vh), 42px); font-stretch: 116%; font-weight: 540; letter-spacing: -.03em; line-height: 1.2; color: rgb(245 240 234 / .5); transition: color .35s, transform .6s var(--slow) }
+.skills button::before { content: ''; flex: none; width: 0; height: .2em; margin-right: 0; border-radius: 1em; background: var(--ruby); transition: width .6s var(--slow), margin .6s var(--slow) }
+.skills button:hover, .skills .open button { color: var(--pearl) }
+.skills .open button::before { width: .95em; margin-right: .38em }
+.skills div { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--slow) }
+.skills .open div { grid-template-rows: 1fr }
+.skills p { overflow: hidden; visibility: hidden; color: #d9d1ca; font-size: 18px; transition: visibility .6s }
+.skills .open p { visibility: visible }
+.skills p::after { content: ''; display: block; height: 14px }
 
 /* the object in the middle, a heading above it and the details below */
 .centre { flex-direction: column; justify-content: space-between; min-height: max(100svh, 760px); padding-top: calc(var(--bar) + 2.5vh); padding-bottom: 5vh }
