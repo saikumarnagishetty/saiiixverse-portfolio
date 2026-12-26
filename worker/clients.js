@@ -60,7 +60,8 @@ export const CLIENTS = {
     ],
     prices: [],
     facts: [
-      'The parlour is in Warangal. Jalaja garu shares the exact location on WhatsApp.',
+      'The parlour is at H.No 16-3-902, Fort Road, Vidya Nagar Colony, Khila Warangal, Telangana 506002. The map and a Get directions button are in the Visit section of this page.',
+      'Open every day, 10:30 AM to 8:00 PM.',
       'Visitors can ask for a booking with the "Book an appointment" button on this page. Jalaja garu then confirms the time by phone or WhatsApp.',
       'The phone and WhatsApp number is shown on this page.',
       'The price depends on the look and the work. Jalaja garu tells the price.',

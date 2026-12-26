@@ -3,191 +3,177 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 /**
- * The first screen: a vanity in a bright beauty studio. A mirror whose bulbs come on one by one, a marble counter
- * on a wine lacquer cabinet, and on it the tools of the trade. Everything is drawn here, no model files to wait for.
+ * A bridal artist's kit that lives in front of the whole page. On the first screen the tools float around the photo of
+ * Jalaja at work. As you scroll from one section to the next they swoop, turn and settle along the edges of the new
+ * section, a different set for each: brushes and colour by the services, jewellery by the album, the chair and the
+ * scissors by the academy. Everything is drawn here, so there are no model files to wait for.
  */
 
-const COLOURS = { wine: '#6a1230', gold: '#d6ab62', rose: '#dba390', ivory: '#f7f0e9', blush: '#efd6cc' }
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const ease = (x) => 1 - (1 - clamp(x)) ** 3
-const soft = (x) => { x = clamp(x); return x * x * (3 - 2 * x) }
-let seed = 11
+const inOut = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2 }
+const mix = (a, b, k) => a + (b - a) * k
+let seed = 7
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
 
-function picture(w, h, draw, repeat) {
+function picture(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
-  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat) }
   return t
 }
 
-/** Ivory marble with grey and gold veins. */
-const marble = () => picture(1024, 512, (g, w, h) => {
-  const base = g.createLinearGradient(0, 0, w, h); base.addColorStop(0, '#f8f3ec'); base.addColorStop(1, '#efe5da'); g.fillStyle = base; g.fillRect(0, 0, w, h)
-  for (let i = 0; i < 26; i++) { const x = rand() * w, y = rand() * h, r = 60 + rand() * 180, s = g.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, 'rgba(190,175,165,.10)'); s.addColorStop(1, 'rgba(190,175,165,0)'); g.fillStyle = s; g.fillRect(0, 0, w, h) }
-  const vein = (colour, width, blur) => {
-    g.strokeStyle = colour; g.lineWidth = width; g.shadowColor = colour; g.shadowBlur = blur; g.beginPath()
-    let x = rand() * w, y = rand() < 0.5 ? 0 : rand() * h; g.moveTo(x, y)
-    for (let k = 0; k < 9; k++) { const nx = x + (rand() - 0.25) * 170, ny = y + (rand() - 0.3) * 120; g.quadraticCurveTo(x + (rand() - 0.5) * 120, y + (rand() - 0.5) * 120, nx, ny); x = nx; y = ny }
-    g.stroke()
-  }
-  for (let i = 0; i < 10; i++) vein('rgba(150,132,124,.28)', 1 + rand() * 2.5, 6)
-  for (let i = 0; i < 6; i++) vein('rgba(196,150,74,.55)', 0.8 + rand() * 1.4, 3)
-  g.shadowBlur = 0
-})
-
-/** A blush wall of fluted panels, the look of a good salon. */
-const wall = () => picture(256, 512, (g, w, h) => {
-  const base = g.createLinearGradient(0, 0, 0, h); base.addColorStop(0, '#f3dfd6'); base.addColorStop(1, '#e8c9bd'); g.fillStyle = base; g.fillRect(0, 0, w, h)
-  const flute = 32
-  for (let x = 0; x < w; x += flute) {
-    const f = g.createLinearGradient(x, 0, x + flute, 0)
-    f.addColorStop(0, 'rgba(120,60,50,.10)'); f.addColorStop(0.18, 'rgba(255,255,255,.22)'); f.addColorStop(0.55, 'rgba(255,255,255,0)'); f.addColorStop(1, 'rgba(120,60,50,.12)')
-    g.fillStyle = f; g.fillRect(x, 0, flute, h)
-  }
-}, [14, 1])
-
-/** What the mirror shows: soft light of the room, a bright streak of a window. */
-const reflection = () => picture(512, 384, (g, w, h) => {
-  const base = g.createLinearGradient(0, 0, w, h); base.addColorStop(0, '#f3e6e1'); base.addColorStop(0.55, '#d9c9c6'); base.addColorStop(1, '#ead8d1'); g.fillStyle = base; g.fillRect(0, 0, w, h)
-  const warm = g.createRadialGradient(w * 0.5, h * 0.95, 0, w * 0.5, h * 0.95, w * 0.6); warm.addColorStop(0, 'rgba(235,196,180,.55)'); warm.addColorStop(1, 'rgba(235,196,180,0)'); g.fillStyle = warm; g.fillRect(0, 0, w, h)
-  g.save(); g.translate(w * 0.3, 0); g.rotate(0.5)
-  for (const [x, wd, a] of [[0, 70, 0.75], [100, 26, 0.55], [250, 110, 0.3]]) { const s = g.createLinearGradient(x, 0, x + wd, 0); s.addColorStop(0, 'rgba(255,255,255,0)'); s.addColorStop(0.5, `rgba(255,255,255,${a})`); s.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = s; g.fillRect(x, -h, wd, h * 3) }
-  g.restore()
-})
-
-const glowDot = () => picture(128, 128, (g, w) => {
-  const s = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); s.addColorStop(0, 'rgba(255,240,215,1)'); s.addColorStop(0.25, 'rgba(255,214,160,.55)'); s.addColorStop(1, 'rgba(255,200,140,0)'); g.fillStyle = s; g.fillRect(0, 0, w, w)
-})
-const softShadow = () => picture(128, 128, (g, w) => {
-  const s = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); s.addColorStop(0, 'rgba(60,25,20,.42)'); s.addColorStop(0.55, 'rgba(60,25,20,.16)'); s.addColorStop(1, 'rgba(60,25,20,0)'); g.fillStyle = s; g.fillRect(0, 0, w, w)
-})
-
-function roundedShape(w, h, r) {
-  const s = new THREE.Shape(), x = w / 2, y = h / 2
-  s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -Math.PI / 2, 0); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, Math.PI / 2)
-  s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5)
-  return s
+// ---------------------------------------------------------------- where each tool rests, section by section
+// Hero places are around the arch: x and y in half-widths and half-heights of the photo, from its middle.
+// Section places are on the screen: x and y from -1 to 1, left to right and bottom to top. z brings a tool closer.
+const HERO = {
+  wide: { eyeliner: [-0.8, 1.0, 1.4, 0.9], palette: [-1.12, 0.66, 0.5, 1], sponge: [-1.3, 0.3, 0.2, 0.8], lipWine: [-1.14, 0.06, 1.5, 1], lipRed: [-0.94, -0.3, 0.5, 0.9],
+    brushPowder: [-1.26, -0.62, 0.9, 1.15], compact: [-0.86, -0.98, 1.7, 0.9], comb: [-0.3, -1.1, 2.1, 1], straightener: [0.42, -1.08, 1.3, 1.2],
+    jhumka: [0.84, 1.0, 1.1, 0.8], dryer: [1.38, 0.46, 0.3, 1.05], perfume: [1.17, -0.12, 1.3, 1], polishRani: [1.04, -0.66, 1.9, 0.85], scissors: [1.3, -1.0, 0.8, 1] },
+  narrow: { eyeliner: [-0.86, 1.03, 1.3, 0.9], palette: [-1.14, 0.62, 1.0, 0.9], lipWine: [-1.17, 0.04, 1.5, 1], brushPowder: [-1.2, -0.6, 0.8, 1.05], compact: [-0.98, -1.0, 1.8, 0.8],
+    jhumka: [0.88, 1.0, 1.0, 0.9], dryer: [1.18, 0.5, 0.6, 1], perfume: [1.17, -0.14, 1.2, 0.95], polishRani: [1.13, -0.68, 1.6, 0.9], scissors: [1.0, -1.03, 1.2, 0.9] },
+}
+const PLACES = {
+  about: { mirror: [-0.9, 0.42, 0.5, 1], brushBlush: [-0.86, -0.3, 1.1, 1], lipNude: [-0.95, -0.72, 0.3, 1], comb: [0.9, 0.55, 0.6, 1], scissors: [0.88, -0.06, 1.2, 1], sunscreen: [0.93, -0.62, 0.4, 1] },
+  services: { palette: [-0.88, 0.55, 0.8, 1], brushPowder: [-0.92, 0.04, 1.2, 1], eyeliner: [-0.85, -0.42, 0.5, 1], mascara: [-0.94, -0.76, 1.4, 1],
+    polishRani: [0.9, 0.6, 0.6, 1], polishWine: [0.84, 0.22, 1.4, 1], perfume: [0.92, -0.28, 0.8, 1], sunscreen: [0.88, -0.72, 1.2, 1] },
+  work: { jhumka: [-0.9, 0.6, 1.0, 1.1], compact: [-0.86, 0.0, 0.6, 1], lipRed: [-0.94, -0.56, 1.2, 1], perfume: [0.9, 0.52, 1.0, 1], polishRani: [0.92, -0.16, 0.5, 1], straightener: [0.86, -0.7, 1.0, 1] },
+  academy: { brushThin: [-0.9, 0.56, 0.8, 1], mirror: [-0.88, -0.1, 1.0, 1], sponge: [-0.94, -0.62, 1.5, 1.1], scissors: [0.9, 0.5, 1.2, 1], dryer: [0.88, 0.06, 0.6, 1], chair: [0.85, -0.55, 0.4, 1] },
+  reviews: { lipWine: [-0.88, 0.45, 1.0, 1], compact: [-0.92, -0.35, 0.8, 1], jhumka: [-0.84, -0.8, 1.4, 1], perfume: [0.9, 0.38, 1.2, 1], polishWine: [0.88, -0.42, 1.0, 1] },
+  book: { lipRed: [-0.9, 0.55, 0.9, 1], palette: [-0.88, -0.12, 0.6, 1], brushBlush: [-0.94, -0.66, 1.3, 1], dryer: [0.9, 0.5, 0.8, 1], straightener: [0.85, -0.08, 1.0, 1], sunscreen: [0.92, -0.66, 1.5, 1] },
+  visit: { mirror: [-0.9, 0.32, 0.8, 1], lipNude: [-0.88, -0.48, 1.2, 1], mascara: [-0.93, 0.82, 1.0, 1], comb: [0.9, 0.52, 1.2, 1], chair: [0.85, -0.38, 0.6, 1] },
 }
 
-export async function buildStudio(canvas, { lite }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' })
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.setClearColor('#f1ddd4')
+export async function buildKit(canvas, { lite }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; renderer.setClearColor(0x000000, 0)
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; pmrem.dispose()
-  scene.environmentIntensity = 0.85
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 80)
+  scene.environmentIntensity = 0.95
+  const CAM = 14, camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60); camera.position.set(0, 0, CAM)
+  const key = new THREE.DirectionalLight('#fff0df', 2.1); key.position.set(-4, 6, 8); scene.add(key)
+  const rim = new THREE.DirectionalLight('#ff9cba', 2.4); rim.position.set(6, 2, -4); scene.add(rim)
+  scene.add(new THREE.HemisphereLight('#fff4ec', '#5a1830', 0.55))
 
   // ---------------------------------------------------------------- materials
-  const gold = new THREE.MeshStandardMaterial({ color: COLOURS.gold, metalness: 1, roughness: 0.26 })
-  const roseGold = new THREE.MeshStandardMaterial({ color: COLOURS.rose, metalness: 1, roughness: 0.3 })
-  const lacquer = (color, more = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.08, ...more })
-  const wine = lacquer(COLOURS.wine)
-  const ink = lacquer('#2b1a20', { roughness: 0.4 })
-  const ivory = new THREE.MeshStandardMaterial({ color: COLOURS.ivory, roughness: 0.55 })
-  const shadowMap = softShadow()
+  const gold = new THREE.MeshStandardMaterial({ color: '#e2b466', metalness: 1, roughness: 0.22 })
+  const roseGold = new THREE.MeshStandardMaterial({ color: '#e6a894', metalness: 1, roughness: 0.26 })
+  const chrome = new THREE.MeshStandardMaterial({ color: '#eceaf0', metalness: 1, roughness: 0.12 })
+  const lacquer = (color, more = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, ...more })
+  const wine = lacquer('#7a1436'), ink = lacquer('#24151b', { roughness: 0.38 })
+  const pearl = new THREE.MeshPhysicalMaterial({ color: '#fbf3ea', roughness: 0.22, clearcoat: 1, sheen: 1, sheenColor: new THREE.Color('#ffd9e6'), iridescence: lite ? 0 : 0.4 })
+  const ruby = new THREE.MeshPhysicalMaterial({ color: '#b0102e', roughness: 0.08, clearcoat: 1, metalness: 0.2 })
+  const emerald = new THREE.MeshPhysicalMaterial({ color: '#0f7a52', roughness: 0.08, clearcoat: 1, metalness: 0.2 })
+  const leather = new THREE.MeshPhysicalMaterial({ color: '#6e1232', roughness: 0.48, clearcoat: 0.35, clearcoatRoughness: 0.3, sheen: 0.6, sheenColor: new THREE.Color('#ff9ab4') })
+  const glassMat = (tint) => new THREE.MeshPhysicalMaterial({ color: tint, roughness: 0.04, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, opacity: 0.38, depthWrite: false, envMapIntensity: 1.6 })
   const put = (parent, geometry, material, at = [0, 0, 0], turn) => { const m = new THREE.Mesh(geometry, material); m.position.set(...at); if (turn) m.rotation.set(...turn); parent.add(m); return m }
-  const shadow = (parent, w, d, at = [0, 0.002, 0], strength = 1) => { const m = put(parent, new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false, opacity: strength, toneMapped: false }), at, [-Math.PI / 2, 0, 0]); m.renderOrder = 1; return m }
+  const lathe = (points, segments = 32) => new THREE.LatheGeometry(points.map(([x, y]) => new THREE.Vector2(x, y)), segments)
 
-  // ---------------------------------------------------------------- the room
-  put(scene, new THREE.PlaneGeometry(30, 14), new THREE.MeshStandardMaterial({ map: wall(), roughness: 0.9 }), [0, 2.2, -0.9])
-  put(scene, new THREE.PlaneGeometry(30, 14), new THREE.MeshStandardMaterial({ color: '#e7d6cb', roughness: 0.7 }), [0, -1.9, 4], [-Math.PI / 2, 0, 0])
-  // the counter: marble on a wine cabinet with gold lines
-  const counter = new THREE.Group(); scene.add(counter)
-  const top = put(counter, new RoundedBoxGeometry(6.6, 0.13, 1.75, 3, 0.03), new THREE.MeshPhysicalMaterial({ map: marble(), roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.12 }), [0, -0.065, -0.02])
-  top.receiveShadow = false
-  put(counter, new THREE.BoxGeometry(6.4, 1.77, 1.55), wine, [0, -1.0, -0.08])
-  put(counter, new THREE.BoxGeometry(6.62, 0.025, 0.025), gold, [0, -0.13, 0.86])
-  for (const x of [-1.1, 1.1]) put(counter, new THREE.BoxGeometry(0.02, 1.6, 0.02), gold, [x, -1.0, 0.7])
-  put(counter, new THREE.BoxGeometry(6.3, 0.02, 0.02), gold, [0, -0.62, 0.7])
-  for (const x of [-2.2, 0, 2.2]) put(counter, new THREE.CapsuleGeometry(0.025, 0.42, 4, 12), gold, [x, -0.4, 0.74], [0, 0, Math.PI / 2])
+  // ---------------------------------------------------------------- the tools
+  const kit = {}
+  /** Each tool is centred and scaled to one unit across, so the places above decide its size on the screen. */
+  const tool = (name, side, size, pose, build, spin = 0) => {
+    const content = new THREE.Group(); build(content)
+    const box = new THREE.Box3().setFromObject(content), mid = box.getCenter(new THREE.Vector3()), span = box.getSize(new THREE.Vector3())
+    content.position.sub(mid)
+    const unit = new THREE.Group(); unit.scale.setScalar(1 / Math.max(span.x, span.y, span.z)); unit.add(content)
+    const holder = new THREE.Group(); holder.add(unit); holder.visible = false; scene.add(holder)
+    kit[name] = { holder, side, size, pose: new THREE.Euler(...pose), spin, phase: rand() * 6.28, drift: 0.6 + rand() * 0.6, home: 0.9 - rand() * 1.8 }
+  }
 
-  // ---------------------------------------------------------------- the mirror and its bulbs
-  const mirror = new THREE.Group(); mirror.position.set(0, 1.58, -0.8); scene.add(mirror)
-  const frame = roundedShape(3.1, 2.3, 0.2); frame.holes.push(roundedShape(2.62, 1.82, 0.1))
-  put(mirror, new THREE.ExtrudeGeometry(frame, { depth: 0.08, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3, curveSegments: 16 }), gold)
-  const glassShape = new THREE.ShapeGeometry(roundedShape(2.64, 1.84, 0.1), 12), uv = glassShape.attributes.uv, at = glassShape.attributes.position
-  for (let i = 0; i < at.count; i++) uv.setXY(i, at.getX(i) / 2.64 + 0.5, at.getY(i) / 1.84 + 0.5)
-  put(mirror, glassShape, new THREE.MeshBasicMaterial({ map: reflection() }), [0, 0, 0.03])
-  // now and then a sweep of light crosses the glass
-  const streak = picture(512, 256, (g, w, h) => { const s = g.createLinearGradient(w * 0.3, h, w * 0.7, 0); s.addColorStop(0.35, 'rgba(255,255,255,0)'); s.addColorStop(0.5, 'rgba(255,250,240,.75)'); s.addColorStop(0.65, 'rgba(255,255,255,0)'); g.fillStyle = s; g.fillRect(0, 0, w, h) })
-  streak.wrapS = streak.wrapT = THREE.ClampToEdgeWrapping
-  const sheen = put(mirror, glassShape, new THREE.MeshBasicMaterial({ map: streak, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.7 }), [0, 0, 0.035])
-  const bulbs = [], glow = glowDot(), bulbShape = new THREE.SphereGeometry(0.072, 20, 14)
-  const places = [...[-1, 1].flatMap((s) => [-0.78, -0.39, 0, 0.39, 0.78].map((y) => [s * 1.43, y])), ...[-0.96, -0.48, 0, 0.48, 0.96].map((x) => [x, 1.03])]
-  places.forEach(([x, y], i) => {
-    const m = new THREE.MeshStandardMaterial({ color: '#fff6e8', emissive: '#ffdca8', emissiveIntensity: 0, roughness: 0.2 })
-    put(mirror, new THREE.CylinderGeometry(0.05, 0.05, 0.05, 16), gold, [x, y, 0.12], [Math.PI / 2, 0, 0])
-    const bulb = put(mirror, bulbShape, m, [x, y, 0.18])
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, toneMapped: false }))
-    halo.position.set(x, y, 0.22); halo.scale.setScalar(0.46); mirror.add(halo)
-    bulbs.push({ m, halo, at: i * 0.075, twinkle: rand() * 6 })
-  })
-  const warm = new THREE.PointLight('#ffd6a6', 0, 7, 1.6); warm.position.set(0, 1.5, 0.6); scene.add(warm)
-  const key = new THREE.DirectionalLight('#fff1e4', 1.5); key.position.set(-3, 5, 6); scene.add(key)
-  scene.add(new THREE.HemisphereLight('#fff6ef', '#c99a8c', 0.45))
-
-  // ---------------------------------------------------------------- the tools of the trade
-  const items = {}
-  const item = (name) => { const g = new THREE.Group(); scene.add(g); items[name] = g; return g }
-
-  // lipsticks: gold cases, glossy colours
-  const bullet = new THREE.LatheGeometry([[0, 0], [0.047, 0], [0.047, 0.1], [0.04, 0.15], [0.022, 0.18], [0, 0.185]].map(([x, y]) => new THREE.Vector2(x, y)), 28)
-  const lipstick = (colour, open) => {
-    const g = item(`lipstick-${colour}`)
+  const bullet = lathe([[0, 0], [0.047, 0], [0.047, 0.1], [0.04, 0.15], [0.022, 0.18], [0, 0.185]], 28)
+  const lipstick = (colour, open) => (g) => {
     put(g, new THREE.CylinderGeometry(0.072, 0.072, 0.24, 32), gold, [0, 0.12, 0])
     put(g, new THREE.CylinderGeometry(0.075, 0.075, 0.03, 32), wine, [0, 0.21, 0])
-    if (open) { put(g, new THREE.CylinderGeometry(0.056, 0.056, 0.1, 28), gold, [0, 0.29, 0]); put(g, bullet, lacquer(colour, { roughness: 0.25, clearcoatRoughness: 0.05 }), [0, 0.34, 0]) }
+    if (open) { put(g, new THREE.CylinderGeometry(0.056, 0.056, 0.1, 28), gold, [0, 0.29, 0]); put(g, bullet, lacquer(colour, { roughness: 0.22, clearcoatRoughness: 0.05 }), [0, 0.34, 0]) }
     else put(g, new THREE.CylinderGeometry(0.075, 0.075, 0.26, 32), lacquer(colour), [0, 0.37, 0])
-    shadow(g, 0.34, 0.34)
-    return g
   }
-  lipstick('#8e1236', true); lipstick('#c2344d', true); lipstick('#b0706a', false)
+  tool('lipWine', -1, 0.13, [0.25, 0, -0.42], lipstick('#8e1236', true), 0.35)
+  tool('lipRed', -1, 0.12, [0.1, 0, 0.35], lipstick('#d0314e', true), -0.3)
+  tool('lipNude', -1, 0.12, [0.3, 0, -0.25], lipstick('#b5766c', false), 0.25)
 
-  // the eyeshadow palette, lid open
-  {
-    const g = item('palette')
+  tool('palette', -1, 0.17, [0.95, -0.35, 0.18], (g) => {
     put(g, new RoundedBoxGeometry(0.92, 0.06, 0.62, 3, 0.02), roseGold, [0, 0.03, 0])
-    const pans = ['#e9c3ab', '#d79a86', '#b46c64', '#8b3346', '#6a1f37', '#c99a66', '#f0d7b8', '#a7746a', '#d4a06c', '#7a4a52', '#e2b2a4', '#5a1d2a']
-    pans.forEach((c, i) => put(g, new THREE.CylinderGeometry(0.075, 0.075, 0.016, 24), new THREE.MeshStandardMaterial({ color: c, roughness: i % 3 === 0 ? 0.35 : 0.75, metalness: i % 3 === 0 ? 0.55 : 0 }), [-0.315 + (i % 4) * 0.21, 0.064, -0.17 + Math.floor(i / 4) * 0.17]))
-    const lid = new THREE.Group(); lid.position.set(0, 0.06, -0.31); lid.rotation.x = -1.95; g.add(lid); g.userData.lid = lid
+    const pans = ['#f0c9ae', '#d99984', '#b46c64', '#8b3346', '#6a1f37', '#d2a065', '#f4dcbc', '#a7746a', '#e0aa6c', '#7a4a52', '#e9b6a6', '#5a1d2a']
+    pans.forEach((c, i) => put(g, new THREE.CylinderGeometry(0.075, 0.075, 0.016, 24), new THREE.MeshStandardMaterial({ color: c, roughness: i % 3 === 0 ? 0.32 : 0.75, metalness: i % 3 === 0 ? 0.6 : 0 }), [-0.315 + (i % 4) * 0.21, 0.064, -0.17 + Math.floor(i / 4) * 0.17]))
+    const lid = new THREE.Group(); lid.position.set(0, 0.06, -0.31); lid.rotation.x = -1.9; g.add(lid)
     put(lid, new RoundedBoxGeometry(0.92, 0.04, 0.62, 3, 0.015), roseGold, [0, 0.02, 0.31])
-    put(lid, new THREE.PlaneGeometry(0.78, 0.5), new THREE.MeshStandardMaterial({ color: '#e9e4e2', metalness: 1, roughness: 0.06 }), [0, -0.002, 0.31], [Math.PI / 2, 0, 0])
-    shadow(g, 1.3, 1.0)
-  }
+    put(lid, new THREE.PlaneGeometry(0.78, 0.5), new THREE.MeshStandardMaterial({ color: '#f2ebe8', metalness: 1, roughness: 0.08 }), [0, -0.002, 0.31], [Math.PI / 2, 0, 0])
+  })
 
-  // brushes in a rose gold cup
-  {
-    const g = item('brushes')
-    put(g, new THREE.CylinderGeometry(0.17, 0.15, 0.42, 36, 1, true), new THREE.MeshStandardMaterial({ color: COLOURS.rose, metalness: 1, roughness: 0.28, side: THREE.DoubleSide }), [0, 0.21, 0])
-    put(g, new THREE.CylinderGeometry(0.15, 0.15, 0.02, 36), roseGold, [0, 0.01, 0])
-    const heads = [[0.075, '#f1d9c9'], [0.05, '#2c1b20'], [0.06, '#e8c2b6'], [0.035, '#3a2228'], [0.068, '#f5e6dc']]
-    heads.forEach(([r, c], i) => {
-      const b = new THREE.Group(), a = (i / heads.length) * Math.PI * 2
-      b.position.set(Math.cos(a) * 0.06, 0.05, Math.sin(a) * 0.06); b.rotation.set(Math.sin(a) * 0.16, 0, -Math.cos(a) * 0.16); g.add(b)
-      put(b, new THREE.CylinderGeometry(0.016, 0.022, 0.62, 12), i % 2 ? ink : wine, [0, 0.31, 0])
-      put(b, new THREE.CylinderGeometry(0.026, 0.02, 0.1, 14), gold, [0, 0.66, 0])
-      const tuft = put(b, new THREE.SphereGeometry(r, 18, 14), new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 }), [0, 0.71 + r * 0.9, 0]); tuft.scale.set(1, 1.55, 1)
-    })
-    shadow(g, 0.6, 0.6)
+  const brush = (tuft, handle, shape) => (g) => {
+    put(g, new THREE.CylinderGeometry(0.018, 0.026, 0.66, 14), handle, [0, 0.33, 0])
+    put(g, new THREE.CylinderGeometry(0.03, 0.022, 0.12, 16), gold, [0, 0.71, 0])
+    const hair = new THREE.MeshStandardMaterial({ color: tuft, roughness: 0.95 })
+    if (shape === 'round') put(g, new THREE.SphereGeometry(0.085, 24, 18), hair, [0, 0.85, 0]).scale.set(1, 1.55, 1)
+    else if (shape === 'fine') put(g, new THREE.ConeGeometry(0.03, 0.16, 16), hair, [0, 0.85, 0])
+    else { const t = put(g, new THREE.SphereGeometry(0.07, 22, 16), hair, [0, 0.83, 0]); t.scale.set(1.25, 1.3, 0.45); t.rotation.z = 0.5 }
   }
+  tool('brushPowder', -1, 0.2, [0, 0.3, -0.62], brush('#f1d9c9', wine, 'round'))
+  tool('brushBlush', -1, 0.19, [0.2, 0, 0.55], brush('#e9b4a8', ink, 'angled'))
+  tool('brushThin', -1, 0.17, [0, 0, -0.75], brush('#2c1b20', wine, 'fine'))
 
-  // perfume: faceted glass with a gold cap
-  {
-    const g = item('perfume')
-    const glass = lite
-      ? new THREE.MeshPhysicalMaterial({ color: '#f3b9c3', roughness: 0.05, metalness: 0.1, clearcoat: 1, transparent: true, opacity: 0.62 })
-      : new THREE.MeshPhysicalMaterial({ color: '#ffffff', transmission: 1, thickness: 0.4, ior: 1.5, roughness: 0.04, attenuationColor: new THREE.Color('#f2a3b4'), attenuationDistance: 0.35, clearcoat: 1 })
-    put(g, new RoundedBoxGeometry(0.4, 0.44, 0.2, 4, 0.05), glass, [0, 0.22, 0])
-    if (lite) put(g, new RoundedBoxGeometry(0.3, 0.28, 0.12, 3, 0.04), lacquer('#e48aa0', { transparent: true, opacity: 0.55 }), [0, 0.17, 0])
+  tool('eyeliner', -1, 0.16, [0.3, 0, 0.9], (g) => {
+    put(g, new THREE.CylinderGeometry(0.032, 0.032, 0.62, 20), ink, [0, 0.31, 0])
+    put(g, new THREE.CylinderGeometry(0.034, 0.034, 0.04, 20), gold, [0, 0.5, 0])
+    put(g, new THREE.CylinderGeometry(0.03, 0.012, 0.08, 20), ink, [0, 0.66, 0])
+    put(g, new THREE.ConeGeometry(0.012, 0.06, 12), new THREE.MeshStandardMaterial({ color: '#0d0a0b', roughness: 0.5 }), [0, 0.73, 0])
+    put(g, new THREE.CylinderGeometry(0.036, 0.036, 0.2, 20), ink, [0.12, 0.84, 0], [0, 0, -0.35]) // the cap, just taken off
+    put(g, new THREE.CylinderGeometry(0.038, 0.038, 0.02, 20), gold, [0.085, 0.75, 0], [0, 0, -0.35])
+  })
+
+  tool('mascara', -1, 0.17, [0.2, 0, -0.5], (g) => {
+    put(g, new THREE.CylinderGeometry(0.06, 0.06, 0.5, 28), lacquer('#e7a3b3'), [0, 0.25, 0])
+    put(g, new THREE.CylinderGeometry(0.062, 0.062, 0.03, 28), gold, [0, 0.49, 0])
+    const wand = new THREE.Group(); wand.position.set(0.16, 0.42, 0); wand.rotation.z = -0.28; g.add(wand)
+    put(wand, new THREE.CylinderGeometry(0.05, 0.05, 0.2, 24), gold, [0, 0.42, 0])
+    put(wand, new THREE.CylinderGeometry(0.007, 0.007, 0.3, 8), ink, [0, 0.17, 0])
+    const turns = 12, helix = new THREE.Curve(); helix.getPoint = (u) => new THREE.Vector3(Math.cos(u * turns * 6.283) * 0.026, u * 0.15 - 0.05, Math.sin(u * turns * 6.283) * 0.026)
+    put(wand, new THREE.TubeGeometry(helix, 160, 0.008, 5), new THREE.MeshStandardMaterial({ color: '#160d10', roughness: 0.7 }), [0, 0, 0])
+  })
+
+  tool('perfume', 1, 0.14, [0, 0.5, 0], (g) => {
+    put(g, new RoundedBoxGeometry(0.3, 0.3, 0.12, 3, 0.04), lacquer('#e2577e', { roughness: 0.15 }), [0, 0.17, 0])
+    put(g, new RoundedBoxGeometry(0.4, 0.44, 0.2, 4, 0.05), glassMat('#ffd6e0'), [0, 0.22, 0]).renderOrder = 2
     put(g, new THREE.CylinderGeometry(0.045, 0.045, 0.06, 20), gold, [0, 0.47, 0])
     put(g, new RoundedBoxGeometry(0.2, 0.16, 0.16, 3, 0.03), gold, [0, 0.57, 0])
-    shadow(g, 0.6, 0.45)
-  }
+  }, 0.4)
 
-  // the hair dryer, standing on its handle
-  {
-    const g = item('dryer'), body = lacquer('#e9b7bb', { roughness: 0.3 })
+  tool('compact', -1, 0.12, [0.55, 0.6, 0.25], (g) => {
+    put(g, new THREE.CylinderGeometry(0.3, 0.3, 0.06, 48), roseGold, [0, 0.03, 0])
+    put(g, new THREE.CylinderGeometry(0.255, 0.255, 0.012, 48), new THREE.MeshStandardMaterial({ color: '#e9b998', roughness: 0.85 }), [0, 0.064, 0])
+    const lid = new THREE.Group(); lid.position.set(0, 0.06, -0.3); lid.rotation.x = -1.25; g.add(lid)
+    put(lid, new THREE.CylinderGeometry(0.3, 0.3, 0.04, 48), roseGold, [0, 0.02, 0.3])
+    put(lid, new THREE.CylinderGeometry(0.2, 0.2, 0.012, 40), wine, [0, 0.045, 0.3])
+    put(lid, new THREE.TorusGeometry(0.22, 0.012, 10, 48), gold, [0, 0.045, 0.3], [Math.PI / 2, 0, 0])
+  })
+
+  const polish = (colour) => (g) => {
+    put(g, new RoundedBoxGeometry(0.24, 0.26, 0.15, 4, 0.05), glassMat(colour), [0, 0.13, 0])
+    put(g, new RoundedBoxGeometry(0.2, 0.19, 0.11, 3, 0.04), lacquer(colour), [0, 0.11, 0])
+    put(g, new THREE.CylinderGeometry(0.035, 0.035, 0.05, 16), glassMat(colour), [0, 0.28, 0])
+    put(g, new THREE.CylinderGeometry(0.048, 0.044, 0.28, 24), gold, [0, 0.44, 0])
+  }
+  tool('polishRani', 1, 0.085, [0.15, 0, 0.3], polish('#d6175e'), -0.45)
+  tool('polishWine', 1, 0.085, [0.1, 0, -0.3], polish('#7b1030'), 0.4)
+
+  tool('sunscreen', 1, 0.15, [0.2, 0.4, -0.55], (g) => {
+    const label = picture(512, 256, (c, w, h) => {
+      c.fillStyle = '#fff7f0'; c.fillRect(0, 0, w, h)
+      const band = c.createLinearGradient(0, 0, 0, h); band.addColorStop(0, '#f8c9a8'); band.addColorStop(1, '#f2a98d'); c.fillStyle = band; c.fillRect(0, h * 0.32, w, h * 0.42)
+      c.fillStyle = '#7a1436'; c.textAlign = 'center'; c.textBaseline = 'middle'
+      c.font = '700 64px Georgia, serif'; c.fillText('SPF 50', w * 0.25, h * 0.53); c.fillText('SPF 50', w * 0.75, h * 0.53)
+      c.font = '600 22px sans-serif'; c.fillText('SUNSCREEN', w * 0.25, h * 0.86); c.fillText('SUNSCREEN', w * 0.75, h * 0.86)
+    })
+    const body = new THREE.CylinderGeometry(0.11, 0.11, 0.56, 48, 24), at = body.attributes.position
+    for (let i = 0; i < at.count; i++) { const k = clamp((at.getY(i) + 0.28) / 0.56), x = at.getX(i), z = at.getZ(i); at.setXYZ(i, x * mix(1, 1.22, k ** 2), at.getY(i), z * mix(1, 0.1, k ** 1.6)) }
+    body.computeVertexNormals()
+    put(g, body, new THREE.MeshPhysicalMaterial({ map: label, roughness: 0.35, clearcoat: 0.6 }), [0, 0.36, 0], [0, Math.PI / 2, 0])
+    put(g, new RoundedBoxGeometry(0.27, 0.03, 0.035, 2, 0.01), roseGold, [0, 0.655, 0])
+    put(g, new THREE.CylinderGeometry(0.1, 0.1, 0.09, 40), roseGold, [0, 0.04, 0])
+  })
+
+  tool('dryer', 1, 0.22, [0, -0.35, 0.1], (g) => {
+    const body = lacquer('#eab4bb', { roughness: 0.28 })
     const handle = new THREE.Group(); handle.rotation.z = 0.16; g.add(handle)
     put(handle, new THREE.CylinderGeometry(0.075, 0.09, 0.62, 28), body, [0, 0.33, 0])
     put(handle, new THREE.CylinderGeometry(0.1, 0.1, 0.04, 28), gold, [0, 0.02, 0])
@@ -198,97 +184,177 @@ export async function buildStudio(canvas, { lite }) {
     put(head, new THREE.CylinderGeometry(0.17, 0.17, 0.025, 40), gold, [0.3, 0, 0], [0, 0, Math.PI / 2])
     put(head, new THREE.CylinderGeometry(0.1, 0.15, 0.2, 36), ink, [0.42, 0, 0], [0, 0, Math.PI / 2])
     put(head, new THREE.TorusGeometry(0.1, 0.012, 10, 36), gold, [0.52, 0, 0], [0, Math.PI / 2, 0])
-    const cord = new THREE.CatmullRomCurve3([[0.02, 0.02, 0], [0.1, 0.0, 0.25], [-0.2, 0.0, 0.5], [-0.65, 0.0, 0.42], [-0.9, 0.0, 0.62]].map((p) => new THREE.Vector3(...p)))
-    put(g, new THREE.TubeGeometry(cord, 40, 0.018, 8), ink)
-    shadow(g, 1.0, 0.7, [0.05, 0.002, 0.05])
-  }
+  })
 
-  // the straightener, lying open
-  {
-    const g = item('straightener'), arm = lacquer(COLOURS.wine), plateMat = new THREE.MeshStandardMaterial({ color: '#f2d6cf', roughness: 0.35, metalness: 0.2 })
+  tool('straightener', 1, 0.24, [0.5, 0.3, 0.55], (g) => {
+    const plate = new THREE.MeshStandardMaterial({ color: '#f2d6cf', roughness: 0.35, metalness: 0.2 })
     const half = (up) => {
-      const a = new THREE.Group(); a.rotation.z = up ? 0.17 : 0; g.add(a)
-      put(a, new RoundedBoxGeometry(1.05, 0.07, 0.15, 3, 0.03), arm, [0.52, up ? 0.0 : 0.035, 0])
-      put(a, new THREE.BoxGeometry(0.46, 0.012, 0.12), plateMat, [0.76, up ? -0.04 : 0.075, 0])
+      const a = new THREE.Group(); a.rotation.z = up ? 0.2 : 0; a.position.y = up ? 0.075 : 0; g.add(a)
+      put(a, new RoundedBoxGeometry(1.05, 0.07, 0.15, 3, 0.03), wine, [0.52, up ? 0.0 : 0.035, 0])
+      put(a, new THREE.BoxGeometry(0.46, 0.012, 0.12), plate, [0.76, up ? -0.04 : 0.075, 0])
       put(a, new THREE.BoxGeometry(0.02, 0.072, 0.152), gold, [0.5, up ? 0.0 : 0.035, 0])
-      return a
     }
-    const low = half(false), high = half(true); high.position.y = 0.075; low.position.y = 0
-    put(g, new THREE.CylinderGeometry(0.05, 0.05, 0.17, 20), gold, [0.0, 0.07, 0], [Math.PI / 2, 0, 0])
-    const cord = new THREE.CatmullRomCurve3([[-0.02, 0.04, 0], [-0.3, 0.0, 0.08], [-0.55, 0.0, -0.18], [-0.85, 0.0, -0.1]].map((p) => new THREE.Vector3(...p)))
-    put(g, new THREE.TubeGeometry(cord, 30, 0.016, 8), ink)
-    shadow(g, 1.5, 0.5, [0.5, 0.002, 0])
-  }
+    half(false); half(true)
+    put(g, new THREE.CylinderGeometry(0.05, 0.05, 0.17, 20), gold, [0, 0.07, 0], [Math.PI / 2, 0, 0])
+  })
 
-  // gold dust in the light
-  const many = lite ? 70 : 140, where = new Float32Array(many * 3), kind = new Float32Array(many)
-  for (let i = 0; i < many; i++) { where.set([(rand() - 0.5) * 7, rand() * 3.4 - 0.2, rand() * 2.2 - 0.2], i * 3); kind[i] = rand() }
+  tool('scissors', 1, 0.16, [0.4, 0, 0.6], (g) => {
+    const blade = new THREE.Shape(); blade.moveTo(0, -0.028); blade.lineTo(0.5, -0.006); blade.quadraticCurveTo(0.58, 0, 0.5, 0.012); blade.lineTo(0, 0.03); blade.lineTo(0, -0.028)
+    const bladeGeo = new THREE.ExtrudeGeometry(blade, { depth: 0.012, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2 })
+    for (const [s, z] of [[1, 0], [-1, 0.02]]) {
+      const half = new THREE.Group(); half.rotation.z = s * 0.2; half.position.z = z; g.add(half)
+      put(half, bladeGeo, chrome)
+      put(half, new THREE.BoxGeometry(0.16, 0.022, 0.014), gold, [-0.08, -s * 0.012, 0.006], [0, 0, s * 0.35])
+      put(half, new THREE.TorusGeometry(0.075, 0.016, 12, 36), gold, [-0.2, -s * 0.06, 0.006])
+    }
+    put(g, new THREE.CylinderGeometry(0.02, 0.02, 0.05, 16), gold, [0, 0, 0.01], [Math.PI / 2, 0, 0])
+  })
+
+  tool('comb', 1, 0.16, [0.2, 0, -0.35], (g) => {
+    const m = lacquer('#c99668', { roughness: 0.3 })
+    put(g, new RoundedBoxGeometry(0.95, 0.12, 0.035, 3, 0.015), m, [0, 0.06, 0])
+    const tooth = new THREE.BoxGeometry(0.018, 0.24, 0.024)
+    for (let i = 0; i < 19; i++) put(g, tooth, m, [-0.42 + i * (0.84 / 18), -0.11, 0])
+    put(g, new THREE.BoxGeometry(0.96, 0.012, 0.038), gold, [0, 0.12, 0])
+  })
+
+  tool('jhumka', -1, 0.1, [0.1, 0, 0.12], (g) => {
+    put(g, new THREE.SphereGeometry(0.07, 24, 16), gold, [0, 0.62, 0])
+    put(g, new THREE.SphereGeometry(0.035, 16, 12), ruby, [0, 0.62, 0.055])
+    put(g, new THREE.TorusGeometry(0.03, 0.01, 8, 20), gold, [0, 0.52, 0])
+    put(g, lathe([[0.02, 0.45], [0.06, 0.43], [0.12, 0.34], [0.17, 0.22], [0.19, 0.16], [0.185, 0.14], [0, 0.14]], 40), gold, [0, 0, 0])
+    put(g, new THREE.TorusGeometry(0.19, 0.012, 10, 48), gold, [0, 0.15, 0], [Math.PI / 2, 0, 0])
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283; put(g, new THREE.SphereGeometry(0.024, 12, 10), pearl, [Math.cos(a) * 0.19, 0.11, Math.sin(a) * 0.19]); if (i % 2 === 0) put(g, new THREE.SphereGeometry(0.02, 12, 10), i % 4 ? pearl : emerald, [Math.cos(a) * 0.19, 0.065, Math.sin(a) * 0.19]) }
+    put(g, new THREE.SphereGeometry(0.03, 14, 12), ruby, [0, 0.25, 0.14])
+  }, 0.5)
+
+  tool('sponge', -1, 0.07, [0.3, 0, 0.4], (g) => {
+    put(g, lathe([[0, 0], [0.12, 0.02], [0.2, 0.1], [0.22, 0.2], [0.18, 0.3], [0.1, 0.4], [0.03, 0.45], [0, 0.46]], 40), new THREE.MeshPhysicalMaterial({ color: '#f39bb3', roughness: 0.92, sheen: 1, sheenColor: new THREE.Color('#ffd0dc') }))
+  })
+
+  tool('mirror', -1, 0.17, [0.05, 0.55, 0.32], (g) => {
+    const frame = new THREE.Group(); frame.scale.set(1, 1.25, 1); frame.position.y = 0.75; g.add(frame)
+    put(frame, new THREE.TorusGeometry(0.3, 0.035, 16, 64), gold)
+    put(frame, new THREE.CylinderGeometry(0.31, 0.31, 0.03, 64), gold, [0, 0, -0.02], [Math.PI / 2, 0, 0])
+    put(frame, new THREE.CircleGeometry(0.29, 64), new THREE.MeshStandardMaterial({ color: '#f4eef0', metalness: 1, roughness: 0.03 }), [0, 0, 0.001])
+    for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.283; put(frame, new THREE.SphereGeometry(0.022, 12, 10), pearl, [Math.cos(a) * 0.345, Math.sin(a) * 0.345, 0.01]) }
+    put(g, new THREE.CylinderGeometry(0.035, 0.045, 0.44, 20), gold, [0, 0.2, 0])
+    put(g, new THREE.SphereGeometry(0.055, 18, 14), gold, [0, -0.03, 0])
+    put(g, new THREE.TorusGeometry(0.045, 0.012, 10, 24), gold, [0, 0.38, 0], [Math.PI / 2, 0, 0])
+  })
+
+  tool('chair', 1, 0.27, [0.1, -0.65, 0], (g) => {
+    put(g, new THREE.CylinderGeometry(0.5, 0.55, 0.06, 48), chrome, [0, 0.03, 0])
+    put(g, new THREE.CylinderGeometry(0.075, 0.09, 0.5, 24), chrome, [0, 0.3, 0])
+    put(g, new THREE.CylinderGeometry(0.2, 0.12, 0.08, 32), chrome, [0, 0.56, 0])
+    put(g, new RoundedBoxGeometry(0.95, 0.22, 0.88, 4, 0.08), leather, [0, 0.7, 0])
+    const back = put(g, new RoundedBoxGeometry(0.9, 1.0, 0.2, 4, 0.08), leather, [0, 1.25, -0.4]); back.rotation.x = -0.12
+    for (const s of [-1, 1]) {
+      put(g, new RoundedBoxGeometry(0.16, 0.12, 0.78, 3, 0.05), leather, [s * 0.52, 1.02, 0.0])
+      put(g, new THREE.CylinderGeometry(0.022, 0.022, 0.24, 12), gold, [s * 0.52, 0.86, 0.28])
+      put(g, new THREE.CylinderGeometry(0.022, 0.022, 0.24, 12), gold, [s * 0.52, 0.86, -0.25])
+    }
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) put(g, new THREE.SphereGeometry(0.022, 12, 10), gold, [-0.25 + i * 0.25, 1.1 + j * 0.3, -0.29])
+    put(g, new THREE.TorusGeometry(0.3, 0.02, 10, 40, Math.PI), chrome, [0, 0.3, 0.42], [-Math.PI / 2 + 0.3, 0, 0])
+  })
+
+  // ---------------------------------------------------------------- rose petals and gold dust, on the first screen only
+  const petalShape = new THREE.PlaneGeometry(0.16, 0.2, 4, 4); { const p = petalShape.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, -((x / 0.08) ** 2) * 0.03 - ((y / 0.1) ** 2) * 0.015) } petalShape.computeVertexNormals() }
+  const PETALS = lite ? 10 : 18
+  const petals = new THREE.InstancedMesh(petalShape, new THREE.MeshPhysicalMaterial({ color: '#b8123f', roughness: 0.55, side: THREE.DoubleSide, sheen: 1, sheenColor: new THREE.Color('#ff6f96') }), PETALS)
+  petals.frustumCulled = false; scene.add(petals)
+  const petalSeed = Array.from({ length: PETALS }, () => ({ x: rand() * 2 - 1, y: rand(), z: rand() * 3 - 0.5, speed: 0.025 + rand() * 0.03, spin: rand() * 6, size: 0.7 + rand() * 0.6 }))
+  const many = lite ? 60 : 120, where = new Float32Array(many * 3), kind = new Float32Array(many)
+  for (let i = 0; i < many; i++) { where.set([(rand() - 0.5) * 9, rand() * 6 - 3, rand() * 3 - 0.5], i * 3); kind[i] = rand() }
   const dustShape = new THREE.BufferGeometry(); dustShape.setAttribute('position', new THREE.BufferAttribute(where, 3)); dustShape.setAttribute('kind', new THREE.BufferAttribute(kind, 1))
   const dust = new THREE.Points(dustShape, new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, on: { value: 0 }, dpr: { value: 1 } },
-    vertexShader: 'attribute float kind; uniform float t, dpr; varying float k; void main(){ vec3 q = position; q.y = mod(q.y + t * (.05 + kind * .06), 3.4) - .2; q.x += sin(t * .3 + kind * 20.) * .12; vec4 m = modelViewMatrix * vec4(q, 1.); k = kind; gl_Position = projectionMatrix * m; gl_PointSize = dpr * (10. + 22. * kind) / -m.z; }',
-    fragmentShader: 'uniform float on; varying float k; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(1., .82, .52, smoothstep(.5, .0, d) * (.25 + .5 * k) * on); }',
+    vertexShader: 'attribute float kind; uniform float t, dpr; varying float k; void main(){ vec3 q = position; q.y = mod(q.y + 3. + t * (.06 + kind * .07), 6.) - 3.; q.x += sin(t * .3 + kind * 20.) * .15; vec4 m = modelViewMatrix * vec4(q, 1.); k = kind; gl_Position = projectionMatrix * m; gl_PointSize = dpr * (10. + 22. * kind) / -m.z; }',
+    fragmentShader: 'uniform float on; varying float k; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(1., .83, .55, smoothstep(.5, .0, d) * (.3 + .55 * k) * on); }',
   }))
   dust.frustumCulled = false; scene.add(dust)
 
-  // ---------------------------------------------------------------- where things stand: a phone keeps them closer together
-  const LAYOUT = {
-    wide: { 'lipstick-#8e1236': [0.42, 0.28, 0], 'lipstick-#c2344d': [0.6, 0.42, 0], 'lipstick-#b0706a': [0.78, 0.22, 0.3], palette: [-0.4, 0.3, 0.18], brushes: [-1.2, -0.55, 0], perfume: [1.15, -0.42, -0.3], dryer: [1.72, -0.15, -0.5], straightener: [-1.72, 0.42, 0.8] },
-    narrow: { 'lipstick-#8e1236': [0.35, 0.42, 0], 'lipstick-#c2344d': [0.53, 0.55, 0], 'lipstick-#b0706a': [0.7, 0.36, 0.3], palette: [-0.42, 0.42, 0.18], brushes: [-0.95, -0.42, 0], perfume: [0.78, -0.4, -0.3], dryer: [1.42, -0.05, -0.55], straightener: [-1.95, 0.42, 0.42] },
-  }
-  const arrange = (narrow) => {
-    counter.scale.x = narrow ? 1 : 0.74 // on a wide screen the vanity keeps to the right, clear of the words
-    for (const [name, [x, z, turn]] of Object.entries(LAYOUT[narrow ? 'narrow' : 'wide'])) { items[name].position.set(x, 0, z); items[name].rotation.y = turn; items[name].userData.turn = turn } }
-
-  // ---------------------------------------------------------------- camera
-  let w = 1, h = 1, narrow = false, far = 10
-  const target = new THREE.Vector3(0, 1.0, 0)
+  // ---------------------------------------------------------------- screen and places
+  let vw = 1, vh = 1, narrow = false
+  const tan = Math.tan(THREE.MathUtils.degToRad(15))
   function resize(width, height, dpr) {
-    w = width; h = height; narrow = w / h < 0.9 || w < 700
-    renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h
-    arrange(narrow)
-    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
-    // what has to fit: the whole vanity on a wide screen; on a phone the middle of it, mirror to counter
-    far = narrow ? Math.max(4.1 / (2 * tan), 4.5 / (2 * tan * camera.aspect)) : Math.max(4.3 / (2 * tan), 6.9 / (2 * tan * camera.aspect))
-    // between a tablet and a laptop the words take more of the width: the vanity steps back and further right
-    const tight = narrow ? 0 : clamp((1240 - w) / 400)
-    far *= 1 + 0.14 * tight
-    camera.setViewOffset(w, h, narrow ? 0 : -w * (Math.min(0.2, 0.15 + 0.08 * (camera.aspect - 1.3)) + 0.07 * tight), narrow ? h * 0.25 : h * 0.02, w, h)
-    camera.updateProjectionMatrix()
-    dust.material.uniforms.dpr.value = dpr * h / 800
+    vw = width; vh = height; narrow = vw / vh < 0.9 || vw < 760
+    renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); camera.aspect = vw / vh; camera.updateProjectionMatrix()
+    dust.material.uniforms.dpr.value = dpr * vh / 800
   }
+  const out = { x: 0, y: 0, z: 0, s: 0 }
+  /** Where a tool rests in a section, in screen terms; tools that have no place there wait just off their own edge. */
+  function place(name, section, arch, into) {
+    const k = kit[name]
+    if (section === 'top' && arch) {
+      const p = HERO[narrow ? 'narrow' : 'wide'][name]
+      if (p) { into.x = ((arch.x + p[0] * arch.w / 2) / vw) * 2 - 1; into.y = 1 - ((arch.y - p[1] * arch.h / 2) / vh) * 2; into.z = p[2]; into.s = p[3]; into.on = 1; return into }
+    } else {
+      const p = PLACES[section]?.[name]
+      // on a phone or tablet the tools only peek in at the edges; on a laptop they move out as the screen narrows
+      const f = clamp((vw - 1000) / 700)
+      if (p) { into.x = vw < 1100 ? Math.sign(p[0]) * 1.1 : Math.sign(p[0]) * mix(1.03, Math.abs(p[0]), f); into.y = p[1]; into.z = p[2]; into.s = p[3] * (vw < 1100 ? 0.85 : mix(0.8, 1, f)); into.on = 1; return into }
+    }
+    into.x = k.side * 1.45; into.y = k.home; into.z = 0; into.s = 0.8; into.on = 0
+    return into
+  }
+  const A = {}, B = {}, q = new THREE.Quaternion(), spinQ = new THREE.Quaternion(), axis = new THREE.Vector3(0, 1, 0)
 
-  // the order the things land on the counter when the page opens
-  const ARRIVAL = ['palette', 'lipstick-#8e1236', 'lipstick-#c2344d', 'lipstick-#b0706a', 'perfume', 'brushes', 'dryer', 'straightener']
-
-  /** t: seconds since the page opened. scroll: 0 at the top, 1 when the first screen has gone. born: 0 to 1 while the lights come on. */
-  function draw(t, { scroll = 0, pointer = { x: 0, y: 0 }, still = false, born = 1 }) {
-    const come = ease(born)
-    const sway = still ? 0 : Math.sin(t * 0.35) * 0.12
-    camera.position.set(sway + pointer.x * 0.6, 1.05 + 0.35 * come + pointer.y * -0.25 + scroll * 0.5, far * (1.18 - 0.18 * come) * (1 - 0.16 * scroll))
-    camera.lookAt(target.x, target.y + scroll * 0.25, target.z)
-    let on = 0
-    bulbs.forEach((b) => {
-      const k = still ? 1 : clamp((born * 2.1 - b.at) / 0.25), twinkle = still ? 1 : 0.93 + 0.07 * Math.sin(t * 2.3 + b.twinkle)
-      const flash = 1 + 0.7 * Math.sin(Math.PI * k) * (k < 1 ? 1 : 0)
-      b.m.emissiveIntensity = 1.9 * k * twinkle * flash; b.halo.material.opacity = 0.55 * k * twinkle * flash; b.halo.scale.setScalar(0.46 * (0.8 + 0.2 * k)); on += k
-    })
-    warm.intensity = 4.5 * (on / bulbs.length)
-    // each thing comes down gently onto the marble, one after another, then the palette opens
-    ARRIVAL.forEach((name, i) => {
-      const g = items[name], k = still ? 1 : ease((born * 2.6 - 0.7 - i * 0.13) / 0.75)
-      g.visible = k > 0; g.position.y = (1 - k) * 0.65; g.scale.setScalar(0.9 + 0.1 * k)
-      g.rotation.y = g.userData.turn + (1 - k) * 0.6 + (name === 'perfume' && !still ? Math.sin(t * 0.45) * 0.22 : 0)
-    })
-    items.palette.userData.lid.rotation.x = -1.95 * (still ? 1 : soft((born * 2.6 - 1.5) / 0.9))
-    // the sweep of light: once as the lights come on, then every seven seconds
-    const sweep = still ? 1 : born < 1 ? clamp((born - 0.55) / 0.45) : ((t % 7) / 1.6)
-    sheen.material.map.offset.x = 1 - 2 * soft(sweep); sheen.visible = sweep > 0 && sweep < 1
-    dust.material.uniforms.t.value = still ? 0 : t; dust.material.uniforms.on.value = come
+  /**
+   * from, to: the sections the page is between. k: how far along, 0 to 1. arch: where the photo is on the screen.
+   * born: 0 to 1 while the tools arrive. vel: how fast the page is moving. pointer: the mouse, -0.5 to 0.5.
+   */
+  function draw(t, { from = 'top', to = 'top', k = 0, arch, born = 1, vel = 0, pointer = { x: 0, y: 0 }, still = false }) {
+    const e = still ? Math.round(k) : inOut(k), swoop = still ? 0 : Math.sin(Math.PI * clamp(k))
+    camera.position.set(pointer.x * 0.5, -pointer.y * 0.35, CAM); camera.lookAt(0, 0, 0)
+    const vmin = Math.min(vw, vh), tilt = clamp(vel / 60, -1, 1)
+    let i = 0
+    for (const [name, it] of Object.entries(kit)) {
+      place(name, from, arch, A); place(name, to, arch, B)
+      if (!A.on && !B.on) { it.holder.visible = false; i++; continue }
+      // arriving on the first screen: each tool comes in from its own edge, one after another
+      const come = still ? 1 : ease((born * 2.4 - 0.4 - i * 0.07) / 0.9)
+      let x = mix(A.x, B.x, e), y = mix(A.y, B.y, e), z = mix(A.z, B.z, e), s = mix(A.s, B.s, e)
+      // halfway between sections the tools swing in towards the page and come closer, then settle at the new edges
+      x *= 1 - (narrow ? 0.42 : 0.2) * swoop; z += 2.2 * swoop; y += 0.08 * swoop * Math.sin(it.phase * 3)
+      if (from === 'top' || to === 'top') { x = mix(it.side * 1.5, x, come); z = mix(z + 3, z, come) }
+      if (!still) { y += Math.sin(t * it.drift + it.phase) * 0.018; x += Math.cos(t * it.drift * 0.7 + it.phase) * 0.008 }
+      const half = tan * (CAM - z), world = (2 * half) / vh
+      it.holder.position.set(x * half * camera.aspect, y * half, z)
+      it.holder.scale.setScalar(Math.max(0.0001, it.size * vmin * s * world * (0.92 + 0.08 * come)))
+      // a slow turn of its own, a little sway, a full turn while it travels, and a lean with the scroll
+      q.setFromEuler(it.pose)
+      const turn = still ? 0 : t * it.spin + Math.sin(t * 0.5 + it.phase) * 0.18 + e * Math.PI * 2 * (it.side > 0 ? 1 : -1) * (from === to ? 0 : 1) + (1 - come) * 2.5
+      spinQ.setFromAxisAngle(axis, turn); it.holder.quaternion.copy(spinQ).multiply(q)
+      it.holder.rotateZ(tilt * 0.25 * it.side + (still ? 0 : Math.sin(t * 0.4 + it.phase) * 0.06))
+      it.holder.visible = come > 0.001
+      i++
+    }
+    // petals and dust belong to the first screen and leave with it
+    const heroOn = from === 'top' ? 1 - e : to === 'top' ? e : 0
+    petals.visible = heroOn > 0.01 && !still
+    if (petals.visible) {
+      const m = new THREE.Matrix4(), p = new THREE.Vector3(), r = new THREE.Quaternion(), sc = new THREE.Vector3(), eu = new THREE.Euler()
+      petalSeed.forEach((d, n) => {
+        const yy = 1.2 - ((d.y * 2.4 + t * d.speed) % 2.4), half = tan * (CAM - d.z)
+        p.set((d.x + Math.sin(t * 0.4 + d.spin) * 0.05) * half * camera.aspect, yy * half, d.z)
+        eu.set(t * 0.7 + d.spin, t * 0.5 + d.spin * 2, t * 0.3); r.setFromEuler(eu)
+        const sx = ((p.x / (half * camera.aspect)) + 1) / 2 * vw, sy = (1 - p.y / half) / 2 * vh
+        let clear = 1
+        if (arch) { const dx = Math.max(0, Math.abs(sx - arch.x) - arch.w / 2), dy = Math.max(0, Math.abs(sy - arch.y) - arch.h / 2); clear = clamp(Math.hypot(dx, dy) / 40) }
+        if (!narrow) clear *= clamp((sx - vw * 0.46) / 60); else if (arch) clear *= clamp((arch.y + arch.h / 2 - sy) / 40)
+        sc.setScalar(d.size * Math.min(1, vmin / 700) * 1.25 * heroOn * Math.min(1, born * 1.5) * clear + 0.0001); m.compose(p, r, sc); petals.setMatrixAt(n, m)
+      })
+      petals.instanceMatrix.needsUpdate = true
+    }
+    dust.material.uniforms.t.value = still ? 0 : t; dust.material.uniforms.on.value = heroOn * clamp(born * 1.5)
+    dust.visible = heroOn > 0.01
     renderer.render(scene, camera)
   }
 
-  // shaders are compiled before the curtain goes up, so the first frames do not stutter
+  // shaders are compiled before the tools come in, so the first frames do not stutter
+  for (const it of Object.values(kit)) it.holder.visible = true
   await renderer.compileAsync(scene, camera)
-  return { draw, resize, renderer }
+  for (const it of Object.values(kit)) it.holder.visible = false
+  return { draw, resize, renderer, sections: ['top', ...Object.keys(PLACES)] }
 }

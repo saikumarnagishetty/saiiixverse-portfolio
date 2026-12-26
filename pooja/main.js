@@ -9,11 +9,24 @@ const still = matchMedia('(prefers-reduced-motion: reduce)'), root = document.do
 const WHATSAPP = '919014640451'
 root.classList.add('js')
 
-// ---------------------------------------------------------------- header, assistant, things that come up as you scroll
-const bar = $('.bar')
-const shade = () => bar.classList.toggle('solid', scrollY > 40)
-addEventListener('scroll', shade, { passive: true }); shade()
+// ---------------------------------------------------------------- header: the menu on phones, and the section you are in
+const bar = $('.bar'), menu = $('.menu')
+let glide = null
+const openMenu = (open) => {
+  bar.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); menu.setAttribute('aria-label', open ? 'Close the menu' : 'Open the menu')
+  if (glide) open ? glide.stop() : glide.start()
+}
+menu.addEventListener('click', () => openMenu(!bar.classList.contains('open')))
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('open')) { openMenu(false); menu.focus() } })
+for (const a of $$('nav a', bar)) a.addEventListener('click', () => openMenu(false))
 for (const b of $$('[data-open-agent]')) b.addEventListener('click', () => dispatchEvent(new Event('agent:open')))
+
+const links = new Map($$('#menu a:not(.button)').map((a) => [a.getAttribute('href').slice(1), a]))
+const spy = new IntersectionObserver((all) => all.forEach((e) => {
+  if (!e.isIntersecting) return
+  for (const [id, a] of links) a.setAttribute('aria-current', id === e.target.id)
+}), { rootMargin: '-45% 0px -50% 0px' })
+$$('main > section').forEach((s) => spy.observe(s))
 
 // headings rise word by word, each from behind its own edge
 for (const h of $$('h1, h2')) {
@@ -24,30 +37,50 @@ for (const h of $$('h1, h2')) {
 }
 requestAnimationFrame(() => requestAnimationFrame(() => $('.hero').classList.add('in')))
 
-const seen = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target) } }), { threshold: 0.15, rootMargin: '0px 0px -6% 0px' })
-$$('.head, .cards > li, .album > li, .academy figure, .academy .words, .ways > li, #booking, .more').forEach((el, i) => { el.classList.add('come'); el.style.setProperty('--i', i % 4); seen.observe(el) })
+const seen = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target) } }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' })
+$$('.head, .cards > li, .album > li, .academy figure, .academy .words, .portrait, .about .words, .review-card, .visit .where, .map, #booking, .more').forEach((el, i) => { el.classList.add('come'); el.style.setProperty('--i', i % 4); seen.observe(el) })
 
 // a mouse wheel glides instead of jumping; phones keep their own scrolling, which is already smooth
-let glide = null
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !still.matches) {
   import('lenis').then(({ default: Lenis }) => {
-    glide = new Lenis({ lerp: 0.11, anchors: { offset: -64 } })
+    glide = new Lenis({ lerp: 0.1, anchors: { offset: -90 } })
     const step = (ms) => { glide.raf(ms); requestAnimationFrame(step) }; requestAnimationFrame(step)
   }).catch(() => {})
 }
-const scrollTo = (el) => glide ? glide.scrollTo(el, { offset: -64 }) : el.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' })
+const scrollTo = (el) => glide ? glide.scrollTo(el, { offset: -90 }) : el.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' })
+
+// ---------------------------------------------------------------- the photo in the arch changes every few seconds
+const slides = $$('.arch .slide'), says = $('.stage .says')
+let slide = 0
+const showSlide = (n) => {
+  const next = slides[n % slides.length]
+  if (next.dataset.src && !next.src.endsWith(next.dataset.src)) next.src = next.dataset.src
+  const swap = () => {
+    slides.forEach((s) => s.classList.toggle('on', s === next)); slide = n % slides.length
+    says.style.opacity = 0; setTimeout(() => { says.textContent = next.dataset.says; says.style.opacity = 1 }, 450)
+  }
+  next.complete && next.naturalWidth ? swap() : next.addEventListener('load', swap, { once: true })
+}
+if (!still.matches) {
+  let heroSeen = true
+  new IntersectionObserver(([e]) => { heroSeen = e.isIntersecting }).observe($('.stage'))
+  // the other photos load only after the first one is on screen
+  setTimeout(() => slides.slice(1).forEach((s) => { s.src = s.dataset.src }), 3500)
+  setInterval(() => { if (heroSeen && !document.hidden) showSlide(slide + 1) }, 6500)
+}
 
 // ---------------------------------------------------------------- the album
 const filters = $$('.filters button'), photos = $$('.album > li')
 filters.forEach((b) => b.addEventListener('click', () => {
   filters.forEach((f) => f.setAttribute('aria-pressed', f === b))
-  photos.forEach((li) => { li.hidden = b.dataset.show !== 'all' && li.dataset.kind !== b.dataset.show })
+  photos.forEach((li) => { li.hidden = b.dataset.show !== 'all' && !li.dataset.kind.split(' ').includes(b.dataset.show) })
 }))
-const viewer = $('.viewer'), big = $('img', viewer), says = $('figcaption', viewer)
+const viewer = $('.viewer'), big = $('img', viewer), caption = $('figcaption', viewer)
 let at = 0
 const show = (i) => {
   const open = photos.filter((li) => !li.hidden); at = (i + open.length) % open.length
-  const img = $('img', open[at]); big.src = img.src; big.alt = img.alt; says.textContent = $('span', open[at]).textContent
+  const img = $('img', open[at]); big.src = img.dataset.full || img.src; big.alt = img.alt
+  caption.textContent = [...$('span', open[at]).childNodes].map((n) => n.textContent).join(' · ')
 }
 photos.forEach((li) => $('button', li).addEventListener('click', () => { show(photos.filter((p) => !p.hidden).indexOf(li)); viewer.showModal() }))
 $('.prev', viewer).onclick = () => show(at - 1)
@@ -105,38 +138,54 @@ form.addEventListener('submit', async (e) => {
 })
 $('[data-again]', done).addEventListener('click', () => goToBooking())
 
-// ---------------------------------------------------------------- the 3D studio
-const hero = $('.hero'), canvas = $('#studio')
-async function start3d() {
-  const { buildStudio } = await import('./studio.js')
-  const lite = matchMedia('(max-width: 700px)').matches || (navigator.hardwareConcurrency ?? 8) < 4 || (navigator.deviceMemory ?? 8) < 4
-  const stage = await buildStudio(canvas, { lite })
+// ---------------------------------------------------------------- the 3D beauty kit
+const canvas = $('#kit'), arch = $('.arch')
+async function startKit() {
+  const { buildKit } = await import('./studio.js')
+  const lite = matchMedia('(max-width: 760px)').matches || (navigator.hardwareConcurrency ?? 8) < 4 || (navigator.deviceMemory ?? 8) < 4
+  const stage = await buildKit(canvas, { lite })
+  const sections = stage.sections.map((id) => document.getElementById(id))
   let w = 0, h = 0
   const size = (force) => {
-    const nw = hero.clientWidth, nh = hero.clientHeight
+    const nw = innerWidth, nh = innerHeight
     if (!force && nw === w && Math.abs(nh - h) < 130) return // a phone's address bar coming and going is not a new size
-    w = nw; h = nh; stage.resize(w, h, Math.min(devicePixelRatio, lite ? 1.75 : 2))
+    w = nw; h = nh; stage.resize(w, h, Math.min(devicePixelRatio, lite ? 1.6 : 2))
+  }
+  // which two sections the middle of the screen is between, and how far along
+  const where = () => {
+    const mid = h * 0.5, band = h * 0.55
+    let from = sections[0].id, to = from, k = 0
+    for (let i = 0; i < sections.length; i++) {
+      const top = sections[i].getBoundingClientRect().top
+      if (top <= mid - band / 2) { from = to = sections[i].id; k = 0 }
+      else if (i > 0 && top < mid + band / 2) { from = sections[i - 1].id; to = sections[i].id; k = (mid + band / 2 - top) / band; break }
+      else break
+    }
+    return { from, to, k }
   }
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 }
-  let frame = 0, last = 0, born = still.matches ? 1 : 0, visible = true, busyUntil = 0, n = 0
+  let frame = 0, last = 0, born = still.matches ? 1 : 0, lastY = scrollY, vel = 0, n = 0, quietSince = 0
   const tick = (ms) => {
     frame = 0
     const t = ms / 1000, dt = Math.min(0.05, t - last || 0.016); last = t
-    born = Math.min(1, born + dt / 2.6)
+    born = Math.min(1, born + dt / 2.8)
     pointer.sx += (pointer.x - pointer.sx) * 0.05; pointer.sy += (pointer.y - pointer.sy) * 0.05
-    const busy = born < 1 || ms < busyUntil || Math.abs(pointer.x - pointer.sx) > 0.002
-    // on a phone, when nothing moves but the dust, every second frame is enough: easier on the battery
-    if (busy || !lite || n++ % 2) stage.draw(t, { scroll: Math.min(1, scrollY / Math.max(1, h)), pointer: { x: pointer.sx, y: pointer.sy }, still: still.matches, born })
-    if (visible && !document.hidden && !still.matches) frame = requestAnimationFrame(tick)
+    const dy = scrollY - lastY; lastY = scrollY; vel += (dy - vel) * 0.15
+    if (Math.abs(dy) > 0.5) quietSince = t
+    // on a phone, when the page is not moving, every second frame is enough: easier on the battery
+    if (!lite || born < 1 || t - quietSince < 0.6 || n++ % 2) {
+      const r = arch.getBoundingClientRect(), at = where()
+      stage.draw(t, { ...at, arch: { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }, born, vel, pointer: { x: pointer.sx, y: pointer.sy }, still: still.matches })
+    }
+    if (!document.hidden && !still.matches) frame = requestAnimationFrame(tick)
   }
-  const wake = (ms = 600) => { busyUntil = performance.now() + ms; if (!frame && visible) frame = requestAnimationFrame(tick) }
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) wake() }).observe(hero)
-  addEventListener('scroll', () => wake(), { passive: true })
+  const wake = () => { if (!frame) frame = requestAnimationFrame(tick) }
+  addEventListener('scroll', wake, { passive: true })
   addEventListener('resize', () => { size(); wake() })
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !still.matches) { pointer.x = e.clientX / innerWidth - 0.5; pointer.y = e.clientY / innerHeight - 0.5; wake() } }, { passive: true })
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !still.matches) { pointer.x = e.clientX / innerWidth - 0.5; pointer.y = e.clientY / innerHeight - 0.5 } }, { passive: true })
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake() })
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.add('no-3d') })
-  size(true); stage.draw(0, { still: still.matches, born }); root.classList.add('ready'); wake()
+  size(true); tick(performance.now()); root.classList.add('ready')
   performance.mark('studio-ready')
 }
-start3d().catch((e) => { console.warn('The 3D studio is not available here:', e.message); root.classList.add('no-3d') })
+startKit().catch((e) => { console.warn('The 3D kit is not available here:', e.message); root.classList.add('no-3d') })
