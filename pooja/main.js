@@ -164,11 +164,13 @@ async function startKit() {
     return { from, to, k }
   }
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 }
-  let frame = 0, last = 0, born = still.matches ? 1 : 0, lastY = scrollY, vel = 0, n = 0, quietSince = 0
+  let frame = 0, born = still.matches ? 1 : 0, lastY = scrollY, vel = 0, n = 0, quietSince = 0, start = 0
   const tick = (ms) => {
     frame = 0
-    const t = ms / 1000, dt = Math.min(0.05, t - last || 0.016); last = t
-    born = Math.min(1, born + dt / 2.8)
+    const t = ms / 1000
+    // the tools arrive over the first three seconds by the clock, however fast this screen draws
+    if (!start) start = t
+    if (born < 1) born = Math.min(1, (t - start) / 2.8)
     pointer.sx += (pointer.x - pointer.sx) * 0.05; pointer.sy += (pointer.y - pointer.sy) * 0.05
     const dy = scrollY - lastY; lastY = scrollY; vel += (dy - vel) * 0.15
     if (Math.abs(dy) > 0.5) quietSince = t
