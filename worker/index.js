@@ -1,6 +1,6 @@
 import { CLIENTS, TEST_LIMITS, greeting } from './clients.js'
 import { AiUnavailable, openCall, reply, summarise } from './gemini.js'
-import { AgentStore, LOGIN_HOURS } from './store.js'
+import { AgentStore, LOGIN_HOURS, today } from './store.js'
 import { phoneNumber } from './text.js'
 
 export { AgentStore }
@@ -41,16 +41,19 @@ async function visitorApi(request, env, ctx, route, origin) {
   const client = Object.hasOwn(CLIENTS, data.client) ? CLIENTS[data.client] : null
   need(client, 404, 'unknown_client')
   need(!origin || origin === url.origin || client.origins.includes(origin), 403, 'wrong_site')
-  const test = env.AGENT_MODE !== 'live'
-  if (test && String(data.test) !== 'true') {
+  // A client marked live is open to everyone even while the site's own agent is still being tested.
+  const test = env.AGENT_MODE !== 'live' && !client.live
+  if (test && String(data.test) !== 'true' && route !== 'booking') {
     need(route === 'config', 404, 'not_open')
     return { open: false }
   }
+  // A client can bring its own Gemini key; without it, the button takes a name and number.
+  const keyed = client.geminiKey ? Object.assign(Object.create(env), { GEMINI_API_KEY: env[client.geminiKey] }) : env
 
   const store = env.AGENT_STORE.get(env.AGENT_STORE.idFromName(data.client))
   const lang = LANGS.includes(data.lang) ? data.lang : 'te'
   const limits = test ? { ...client.limits, ...TEST_LIMITS } : client.limits
-  const ai = Boolean(env.GEMINI_API_KEY) && (env.GEMINI_TIER === 'paid' || !PAID_ONLY.has(request.cf?.country))
+  const ai = Boolean(keyed.GEMINI_API_KEY) && (env.GEMINI_TIER === 'paid' || !PAID_ONLY.has(request.cf?.country))
   const visitor = (await sha(`${data.client}|${request.headers.get('cf-connecting-ip') ?? ''}|${env.GEMINI_API_KEY ?? ''}`)).slice(0, 24)
   const begin = async (kind, control) => {
     const id = crypto.randomUUID()
@@ -65,7 +68,7 @@ async function visitorApi(request, env, ctx, route, origin) {
   const summary = (id) => ctx.waitUntil((async () => {
     if (!ai || !(await store.claimSummary(id))) return
     try {
-      await store.saveSummary(id, await summarise(env, (await store.talk(id)).lines))
+      await store.saveSummary(id, await summarise(keyed, (await store.talk(id)).lines))
     } catch (e) {
       console.warn('No summary:', e.message) // the transcript is kept either way
       await store.releaseSummary(id)
@@ -94,7 +97,7 @@ async function visitorApi(request, env, ctx, route, origin) {
         control = `CALL-${crypto.randomUUID().slice(0, 8)}`
         id = await begin('call', control)
       }
-      return { id, control, ...await openCall(env, client, { lang, control, refused }) }
+      return { id, control, ...await openCall(keyed, client, { lang, control, refused }) }
     }
 
     case 'POST call-saved': {
@@ -117,7 +120,7 @@ async function visitorApi(request, env, ctx, route, origin) {
       const talk = await store.addLines(id, [{ who: 'visitor', text }])
       if (!ai) return { id, text: null }
       try {
-        const answer = await reply(env, client, lang, talk.lines)
+        const answer = await reply(keyed, client, lang, talk.lines)
         await store.addLines(id, [{ who: 'ai', text: answer.text, ...(answer.blocked && { blocked: answer.blocked }) }])
         return { id, text: answer.text }
       } catch (e) {
@@ -140,6 +143,23 @@ async function visitorApi(request, env, ctx, route, origin) {
     case 'POST done':
       summary((await mine()).id)
       return { ok: true }
+
+    case 'POST booking': {
+      const book = client.booking
+      need(book, 404, 'no_booking')
+      const service = clean(data.service, 80), time = clean(data.time, 40), day = clean(data.day, 10)
+      need(book.services.includes(service), 422, 'service')
+      need(book.times.includes(time), 422, 'time')
+      need(/^\d{4}-\d{2}-\d{2}$/.test(day) && day >= today() && day <= today(book.days), 422, 'day')
+      const name = clean(data.name, 80), phone = phoneNumber(data.phone)
+      need(name, 422, 'name')
+      need(phone, 422, 'phone')
+      const full = await store.use([[`visitorBookings:${visitor}`, 5], ['bookings', 200]])
+      need(!full, 429, full)
+      const id = crypto.randomUUID()
+      await store.saveBooking({ id, service, day, time, name, phone, note: clean(data.note, 400), page: clean(data.page, 200) })
+      return { id, ok: true }
+    }
   }
   throw new Refused(404, 'not_found')
 }
@@ -185,6 +205,57 @@ async function ownerApi(request, env, route, origin) {
   throw new Refused(404, 'not_found')
 }
 
+/** A business's own dashboard: its bookings and what its visitors said to the AI. Its own password, or the admin's. */
+async function clientApi(request, env, route, origin) {
+  const url = new URL(request.url)
+  need(!origin || origin === url.origin, 403, 'wrong_site')
+  const key = url.searchParams.get('client') ?? ''
+  need(Object.hasOwn(CLIENTS, key) && CLIENTS[key].dashboard, 404, 'unknown_client')
+  const client = CLIENTS[key], own = env[client.dashboard] ?? '', admin = env.AGENT_ADMIN_PASSWORD ?? ''
+  need(own.length >= 10 || admin.length >= 12, 503, 'no_password')
+  const store = env.AGENT_STORE.get(env.AGENT_STORE.idFromName(key))
+  const gate = env.AGENT_STORE.get(env.AGENT_STORE.idFromName(`#dashboard:${key}`))
+  const jar = `dashboard_${key}`, path = 'Path=/api/agent/client; HttpOnly; Secure; SameSite=Strict'
+  const raw = new RegExp(`(?:^|;\\s*)${jar}=([\\w-]+)`).exec(request.headers.get('cookie') ?? '')?.[1] ?? ''
+  const token = raw && await sha(raw)
+
+  if (request.method === 'POST' && route === 'client/login') {
+    const full = await gate.use([[`tries:${await sha(request.headers.get('cf-connecting-ip') ?? '')}`, 10], ['allTries', 100]])
+    need(!full, 429, 'tries')
+    const given = await sha(`login|${clean((await body(request)).password, 200)}`)
+    const ok = (own.length >= 10 && given === await sha(`login|${own}`)) || (admin.length >= 12 && given === await sha(`login|${admin}`))
+    need(ok, 401, 'password')
+    const fresh = crypto.randomUUID() + crypto.randomUUID()
+    await gate.login(await sha(fresh))
+    return { ok: true, cookie: `${jar}=${fresh}; ${path}; Max-Age=${LOGIN_HOURS * 3600}` }
+  }
+  need(token && await gate.loggedIn(token), 401, 'login')
+  const id = url.searchParams.get('id') ?? ''
+  switch (`${request.method} ${route}`) {
+    case 'POST client/logout':
+      await gate.logout(token)
+      return { ok: true, cookie: `${jar}=; ${path}; Max-Age=0` }
+    case 'GET client/data':
+      return { name: client.name, owner: client.owner, ai: Boolean(env[client.geminiKey ?? 'GEMINI_API_KEY']), bookings: await store.bookings(), ...await store.list() }
+    case 'POST client/booking': {
+      const status = (await body(request)).status
+      need(['new', 'confirmed', 'done', 'cancelled'].includes(status), 422, 'status')
+      await store.setBooking(id, status)
+      return { ok: true }
+    }
+    case 'DELETE client/booking':
+      await store.removeBooking(id)
+      return { ok: true }
+    case 'POST client/talk': {
+      const status = (await body(request)).status
+      need(['new', 'called', 'won', 'closed'].includes(status), 422, 'status')
+      await store.setStatus(id, status)
+      return { ok: true }
+    }
+  }
+  throw new Refused(404, 'not_found')
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url)
@@ -192,13 +263,13 @@ export default {
     const route = url.pathname.slice('/api/agent/'.length)
     const origin = request.headers.get('origin')
     const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }
-    const owner = route.startsWith('owner/')
-    if (!owner && origin && Object.values(CLIENTS).some((c) => c.origins.includes(origin))) {
+    const owner = route.startsWith('owner/'), dashboard = route.startsWith('client/')
+    if (!owner && !dashboard && origin && Object.values(CLIENTS).some((c) => c.origins.includes(origin))) {
       Object.assign(headers, { 'access-control-allow-origin': origin, vary: 'Origin', 'access-control-allow-headers': 'content-type' })
     }
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
     try {
-      const { cookie: login, ...out } = await (owner ? ownerApi(request, env, route, origin) : visitorApi(request, env, ctx, route, origin))
+      const { cookie: login, ...out } = await (owner ? ownerApi(request, env, route, origin) : dashboard ? clientApi(request, env, route, origin) : visitorApi(request, env, ctx, route, origin))
       if (login) headers['set-cookie'] = login
       return new Response(JSON.stringify(out), { headers })
     } catch (e) {

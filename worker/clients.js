@@ -37,6 +37,43 @@ export const CLIENTS = {
     limits: { callSeconds: 120, callsPerVisitor: 3, callsPerDay: 30, messagesPerVisitor: 40, messagesPerDay: 300 },
     voice: 'Kore',
   },
+  pooja: {
+    name: 'Pooja Beauty Parlour & Academy',
+    spoken: 'Pooja Beauty Parlour',
+    owner: 'Jalaja garu',
+    about: 'A beauty parlour and ISO certified beauty training academy in Warangal, Telangana, run by Jalaja, a certified makeup artist and beautician. Known for bridal makeup.',
+    origins: [],
+    live: true, // its button shows for every visitor, whatever AGENT_MODE says
+    geminiKey: 'POOJA_GEMINI_API_KEY', // the parlour's own Gemini key. Until it is added, the button takes a name and number
+    dashboard: 'POOJA_DASHBOARD_PASSWORD', // Jalaja garu's own password for /pooja/dashboard/
+    approach: 'First learn the occasion (wedding, engagement, a function, a haircut, a course) and the date if there is one. Then suggest the one service that fits.',
+    // Only what the parlour itself says on Instagram. Anything else: Jalaja garu confirms.
+    services: [
+      ['Bridal makeup', 'complete bridal makeovers for the wedding day, the parlour\'s speciality'],
+      ['Engagement and reception looks', 'from soft minimal glam to a full South Indian engagement look'],
+      ['Haircuts', 'stylish cuts such as long layers'],
+      ['Hair styling', 'hair dressing and hairstyles for weddings and functions'],
+      ['Saree pleating and draping', 'neat pleats and a perfect drape'],
+      ['Nail art', 'trendy and elegant nail art, newly available'],
+      ['Baby makeover', 'gentle glam for little ones on birthdays'],
+      ['Beauty training academy', 'ISO certified academy that has trained more than 200 students; students learn on real makeovers in class'],
+    ],
+    prices: [],
+    facts: [
+      'The parlour is in Warangal. Jalaja garu shares the exact location on WhatsApp.',
+      'Visitors can ask for a booking with the "Book an appointment" button on this page. Jalaja garu then confirms the time by phone or WhatsApp.',
+      'The phone and WhatsApp number is shown on this page.',
+      'The price depends on the look and the work. Jalaja garu tells the price.',
+    ],
+    // What the booking form may send. The parlour's hours are not known yet, so visitors pick a part of the day.
+    booking: {
+      services: ['Bridal makeup', 'Engagement / reception look', 'Haircut', 'Hair styling', 'Saree draping', 'Nail art', 'Baby makeover', 'Academy admission enquiry', 'Something else'],
+      times: ['Morning', 'Afternoon', 'Evening'],
+      days: 180,
+    },
+    limits: { callSeconds: 120, callsPerVisitor: 3, callsPerDay: 30, messagesPerVisitor: 40, messagesPerDay: 300 },
+    voice: 'Kore',
+  },
 }
 
 /** While testing, one person makes all the calls. */

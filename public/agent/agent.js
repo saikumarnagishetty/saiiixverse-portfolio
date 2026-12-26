@@ -12,7 +12,7 @@
  * /?agent=test marks the talks of this browser tab as tests. data-show="test" hides the button from everyone else.
  */
 const tag = document.querySelector('script[data-agent]')
-const API = tag?.dataset.api
+const API = tag?.dataset.api && new URL(tag.dataset.api, location.href).href // may be written as /api/agent/ on the same site
 const page = new URL(location.href)
 const store = { get: (k) => { try { return sessionStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { sessionStorage.setItem(k, v) } catch { /* private window */ } } }
 if (page.searchParams.get('agent') === 'test') store.set('agent-test', '1')

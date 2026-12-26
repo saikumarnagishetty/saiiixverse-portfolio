@@ -1,0 +1,216 @@
+:root {
+  --ivory: #fbf6f1; --cream: #f6ece4; --blush: #f2ddd4; --petal: #e9c3bb; --rose: #b9786b;
+  --wine: #6a1230; --wine-deep: #440a1f; --gold: #9a7330; --gold-soft: #e6c584; --ink: #2b1219; --ink-soft: #6f565b;
+  --line: rgb(106 18 48 / .14); --serif: 'Cormorant Garamond Variable', Georgia, serif; --sans: 'Manrope Variable', system-ui, sans-serif;
+  --gutter: max(clamp(20px, 5vw, 80px), env(safe-area-inset-left), env(safe-area-inset-right)); --bar: 72px; --slow: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; margin: 0 }
+html { scroll-behavior: smooth; scroll-padding-top: var(--bar); -webkit-text-size-adjust: 100%; background: var(--ivory) }
+body { color: var(--ink); font: 400 17px/1.6 var(--sans); overflow-x: hidden; -webkit-font-smoothing: antialiased }
+a { color: inherit } button, input, select, textarea { font: inherit; color: inherit } button { cursor: pointer }
+a, button { -webkit-tap-highlight-color: transparent }
+img { display: block; max-width: 100%; height: auto }
+:focus-visible { outline: 2px solid var(--wine); outline-offset: 3px }
+[hidden] { display: none !important }
+.skip { position: fixed; z-index: 50; left: 12px; top: -60px; background: var(--wine); color: #fff; padding: 10px 16px; border-radius: 8px }
+.skip:focus { top: 12px }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1; letter-spacing: -.01em; text-wrap: balance }
+h1 em, h2 em { font-style: italic; color: var(--wine) }
+h2 { font-size: clamp(40px, 6vw, 72px) }
+.eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--rose) }
+.head { max-width: 680px; margin: 0 auto 44px; text-align: center }
+.head h2 { margin-top: 12px } .head p:not(.eyebrow) { margin-top: 16px; color: var(--ink-soft) }
+
+/* ---------------------------------------------------------------- buttons */
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 4px 26px; border: 1px solid transparent; border-radius: 40px; font-weight: 650; font-size: 16px; line-height: 1.2; text-decoration: none; transition: background .25s, color .25s, border-color .25s, box-shadow .25s, transform .15s }
+.button:active { transform: scale(.98) }
+.first { background: var(--wine); color: #fff8f2; box-shadow: 0 10px 24px -12px rgb(106 18 48 / .7) }
+.second { border-color: rgb(106 18 48 / .35); background: rgb(255 255 255 / .55); color: var(--wine); backdrop-filter: blur(6px) }
+.gold { background: linear-gradient(135deg, #f2d79e, #d3a65a); color: var(--wine-deep) }
+.line { border-color: rgb(230 197 132 / .6); background: transparent; color: #fbeedd }
+.whatsapp { background: #1f8f4e; color: #fff }
+.small { min-height: 42px; padding: 2px 20px; font-size: 14.5px }
+@media (hover: hover) {
+  .first:hover { background: #82173d } .second:hover { background: #fff; border-color: var(--wine) }
+  .gold:hover { box-shadow: 0 10px 28px -10px rgb(230 197 132 / .8) } .line:hover { background: rgb(255 255 255 / .08) }
+}
+
+/* ---------------------------------------------------------------- header */
+.bar { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--bar); display: flex; align-items: center; gap: 28px; padding: 0 var(--gutter); transition: background .3s, box-shadow .3s }
+.bar.solid { background: rgb(251 246 241 / .86); backdrop-filter: blur(14px) saturate(1.3); box-shadow: 0 1px 0 var(--line) }
+.mark { display: flex; flex-direction: column; text-decoration: none; line-height: 1 }
+.mark b { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 30px; color: var(--wine) }
+.mark span { font-size: 9.5px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--rose); margin-top: 3px }
+.bar nav { display: flex; gap: 26px; margin-left: auto; font-size: 15px; font-weight: 600 }
+.bar nav a { text-decoration: none; color: var(--ink-soft); padding: 8px 0 }
+@media (hover: hover) { .bar nav a:hover { color: var(--wine) } }
+
+/* ---------------------------------------------------------------- the first screen */
+.hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: calc(var(--bar) + 20px) var(--gutter) 60px; overflow: hidden;
+  background: radial-gradient(60% 70% at 70% 40%, #ffe7cf 0%, rgb(255 231 207 / 0) 60%), linear-gradient(#f4e2da, #ecd2c8) }
+#studio { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s }
+.ready #studio { opacity: 1 }
+.no-3d #studio { display: none }
+.no-3d .hero { background: radial-gradient(50% 60% at 78% 45%, rgb(255 225 190 / .8), transparent 70%), linear-gradient(120deg, #f6e8e1, #ecd0c6) }
+.hero-words { position: relative; max-width: 560px }
+/* a soft glow of light behind the words, so they stay clear over the studio */
+.hero-words::before { content: ''; position: absolute; z-index: -1; inset: -70px -140px -60px -120px; background: radial-gradient(closest-side, rgb(251 246 241 / .82), rgb(251 246 241 / 0)); pointer-events: none }
+.hero h1 { font-size: clamp(46px, 6.4vw, 92px); margin-top: 18px }
+.lead { margin-top: 22px; font-size: 18.5px; color: var(--ink-soft); max-width: 30em }
+.telugu { margin-top: 10px; font-size: 16px; color: var(--rose); font-weight: 600 }
+.proof { display: flex; flex-wrap: wrap; gap: 8px 22px; max-width: 360px; margin-top: 30px; padding: 0; list-style: none; font-size: 14px; color: var(--ink-soft) }
+.proof b { font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--wine); margin-right: 4px }
+
+/* ---------------------------------------------------------------- the ribbon of services */
+.ribbon { overflow: hidden; background: var(--wine); color: var(--gold-soft); padding: 16px 0; font-family: var(--serif); font-style: italic; font-size: 24px; white-space: nowrap }
+.ribbon p { display: inline-flex; gap: 0 }
+.ribbon span { padding: 0 26px; position: relative } .ribbon span::after { content: '✦'; position: absolute; right: -8px; font-style: normal; font-size: 12px; top: 9px; color: #c99a5a }
+@media (prefers-reduced-motion: no-preference) { .ribbon p { animation: glide 38s linear infinite } @keyframes glide { to { transform: translateX(-50%) } } }
+
+/* ---------------------------------------------------------------- services */
+section:not(.hero) { padding: 110px var(--gutter) }
+.services { background: var(--ivory) }
+.cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; max-width: 1240px; margin: 0 auto; padding: 0; list-style: none }
+.cards li { position: relative; display: flex; flex-direction: column; padding: 28px 24px 24px; border-radius: 22px; background: linear-gradient(160deg, #fffdfb, #fbf1ea); border: 1px solid var(--line); box-shadow: 0 18px 40px -30px rgb(106 18 48 / .45) }
+.cards li::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; border-radius: 22px 22px 0 0; background: linear-gradient(90deg, #e9c98c, #c88f7f, #e9c98c); opacity: .9 }
+.no { font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--gold) }
+.cards h3 { font-size: 28px; margin-top: 10px }
+.cards p { margin-top: 10px; color: var(--ink-soft); font-size: 15.5px; flex: 1 }
+.cards a { margin-top: 18px; align-self: flex-start; font-weight: 700; font-size: 14.5px; color: var(--wine); text-decoration: none; padding: 6px 0; border-bottom: 1px solid rgb(106 18 48 / .3) }
+.cards a::after { content: ' →' }
+
+/* ---------------------------------------------------------------- the album */
+.work { background: linear-gradient(var(--blush), #f8e9e2) }
+.filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: -14px auto 30px }
+.filters button { min-height: 42px; padding: 0 18px; border-radius: 30px; border: 1px solid rgb(106 18 48 / .22); background: rgb(255 255 255 / .6); font-weight: 650; font-size: 14.5px; color: var(--ink-soft) }
+.filters [aria-pressed=true] { background: var(--wine); border-color: var(--wine); color: #fff }
+.album { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 14px; max-width: 1240px; margin: 0 auto; padding: 0; list-style: none }
+.album li:first-child { grid-row: span 2; grid-column: span 2 }
+.album button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 20px; overflow: hidden; background: var(--petal); box-shadow: 0 20px 40px -26px rgb(68 10 31 / .6) }
+.album img { width: 100%; height: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 1.2s var(--slow) }
+.album li:first-child img { aspect-ratio: auto }
+.album span { position: absolute; inset: auto 0 0; padding: 40px 16px 14px; text-align: left; color: #fff; font-family: var(--serif); font-style: italic; font-size: 20px; background: linear-gradient(transparent, rgb(43 8 20 / .72)) }
+@media (hover: hover) {
+  .album button:hover img { transform: scale(1.06) }
+  .cards li { transition: transform .6s var(--slow), box-shadow .6s var(--slow) } .cards li:hover { transform: translateY(-6px); box-shadow: 0 30px 50px -30px rgb(106 18 48 / .55) }
+}
+.more { text-align: center; margin-top: 30px } .more a { font-weight: 700; color: var(--wine) }
+.viewer { width: min(92vw, 520px); max-height: 92vh; padding: 0; border: 0; border-radius: 22px; background: #1d0a11; color: #fff; overflow: hidden }
+.viewer::backdrop { background: rgb(29 10 17 / .78); backdrop-filter: blur(6px) }
+.viewer figure { margin: 0 } .viewer img { width: 100%; max-height: 80vh; object-fit: contain; background: #1d0a11 }
+.viewer figcaption { padding: 14px 18px; font-family: var(--serif); font-style: italic; font-size: 22px }
+.viewer button { position: absolute; display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .9); color: var(--wine); font-size: 28px; line-height: 1 }
+.viewer .prev { left: 10px; top: 42% } .viewer .next { right: 10px; top: 42% } .viewer .shut { right: 10px; top: 10px; font-size: 24px }
+
+/* ---------------------------------------------------------------- the academy: the one rich, deep section */
+.academy { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: clamp(30px, 6vw, 90px); align-items: center; color: #fbeedd;
+  background: radial-gradient(70% 90% at 0% 0%, #8a1c42, transparent 70%), linear-gradient(135deg, #5c0e28, #3d0819) }
+.academy figure { margin: 0; justify-self: end; width: min(100%, 380px); border-radius: 200px 200px 24px 24px; overflow: hidden; border: 1px solid rgb(230 197 132 / .5); box-shadow: 0 30px 60px -30px #000, 0 0 0 10px rgb(230 197 132 / .08) }
+.academy figure img { width: 100%; aspect-ratio: 3 / 4.2; object-fit: cover }
+.academy .eyebrow { color: var(--gold-soft) } .academy h2 { margin-top: 12px } .academy h2 em { color: var(--gold-soft) }
+.academy .words > p:not(.eyebrow) { margin-top: 18px; max-width: 34em; color: #ead3cb }
+.ticks { margin-top: 24px; padding: 0; list-style: none; display: grid; gap: 10px }
+.ticks li { display: flex; gap: 12px; align-items: center; font-weight: 600 }
+.ticks li::before { content: '✦'; color: var(--gold-soft) }
+
+/* ---------------------------------------------------------------- booking */
+.book { background: radial-gradient(60% 80% at 100% 0%, #fbe3d6, transparent 70%), var(--cream) }
+#booking, .done { max-width: 720px; margin: 0 auto; padding: clamp(22px, 4vw, 40px); border-radius: 28px; background: #fffaf6; border: 1px solid var(--line); box-shadow: 0 40px 80px -50px rgb(106 18 48 / .55) }
+#booking { display: grid; grid-template-columns: 1fr 1fr; gap: 18px }
+#booking .wide { grid-column: 1 / -1 }
+#booking label, legend { display: grid; gap: 7px; font-size: 14px; font-weight: 700; color: var(--ink-soft) }
+#booking small { font-weight: 500 }
+#booking input:not([type=radio]), #booking select, #booking textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: 1px solid rgb(106 18 48 / .2); border-radius: 14px; background: #fff; font-size: 16px; font-weight: 500; color: var(--ink) }
+#booking textarea { resize: vertical; min-height: 90px }
+#booking input:focus, #booking select:focus, #booking textarea:focus { outline: none; border-color: var(--wine); box-shadow: 0 0 0 3px rgb(106 18 48 / .12) }
+.times { border: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-content: start }
+.times legend { grid-column: 1 / -1; margin-bottom: 7px; padding: 0 }
+.times label { display: block !important }
+.times input { position: absolute; opacity: 0; pointer-events: none }
+.times span { display: grid; place-items: center; min-height: 52px; border-radius: 14px; border: 1px solid rgb(106 18 48 / .2); background: #fff; font-size: 14.5px; font-weight: 650; color: var(--ink) }
+.times input:checked + span { background: var(--wine); border-color: var(--wine); color: #fff }
+.times input:focus-visible + span { outline: 2px solid var(--wine); outline-offset: 2px }
+.problem { color: #a3122f; font-weight: 600; font-size: 15px }
+.fine { font-size: 13px; color: var(--ink-soft); text-align: center }
+#booking .button { min-height: 56px; font-size: 17px }
+.done { text-align: center } .done h3 { font-size: 44px; margin-top: 10px } .done .what { margin-top: 14px; color: var(--ink-soft) }
+.done .buttons { justify-content: center }
+
+/* ---------------------------------------------------------------- visit and footer */
+.visit { background: var(--ivory) }
+.ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 1100px; margin: 0 auto; padding: 0; list-style: none }
+.ways a { display: flex; flex-direction: column; gap: 4px; min-height: 100%; padding: 22px; border-radius: 20px; border: 1px solid var(--line); background: #fffaf6; text-decoration: none; font-weight: 700; overflow-wrap: anywhere }
+.ways small { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--rose) }
+@media (hover: hover) { .ways a:hover { border-color: var(--wine) } }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 28px var(--gutter) calc(28px + env(safe-area-inset-bottom)); background: var(--wine-deep); color: #e6c9c0; font-size: 14px }
+.foot a { color: #fbeedd }
+
+/* the AI assistant wears the parlour's colours */
+[data-agent-box] { --ink: #2a0f19; --raise: #3b1624; --line: #5e2b3b; --text: #fcf1ea; --soft: #dcbcb6; --go: #ecc67f; --go-hover: #f5d899; --go-ink: #2a0f19; --mark: #e6c584; --own: #6a1230; --button: #6a1230; --button-hover: #82173d; --visitor-bar: #f2b8c0; font-family: var(--sans) !important }
+
+/* ---------------------------------------------------------------- the booking tick */
+.tick { width: 72px; height: 72px; margin: 0 auto 6px; fill: none; stroke-linecap: round; stroke-linejoin: round }
+.tick circle { stroke: #e6c584; stroke-width: 3 } .tick path { stroke: var(--wine); stroke-width: 4 }
+
+/* ---------------------------------------------------------------- things come up gently */
+/* words of a heading, each in its own little window */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .04em .14em; margin: 0 -.04em -.14em }
+.w > span { display: inline-block }
+@media (prefers-reduced-motion: no-preference) {
+  .js .w > span { transform: translateY(108%); transition: transform 1.15s var(--slow) calc(var(--w) * 55ms + 80ms) }
+  .js .in .w > span, .js .in.w > span, .js .hero.in .w > span { transform: none }
+  .js .come { opacity: 0; transform: translateY(24px); transition: opacity 1s var(--slow), transform 1s var(--slow); transition-delay: calc(var(--i, 0) * 70ms) }
+  .js .come.in { opacity: 1; transform: none }
+  .hero-words > :not(h1) { animation: rise 1.3s var(--slow) both } .hero-words > :nth-child(1) { animation-delay: .1s } .hero-words > :nth-child(3) { animation-delay: .55s } .hero-words > :nth-child(4) { animation-delay: .65s } .hero-words > :nth-child(5) { animation-delay: .75s } .hero-words > :nth-child(6) { animation-delay: .9s }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px) } }
+  .bar { animation: drop 1s var(--slow) both .1s } @keyframes drop { from { opacity: 0; transform: translateY(-14px) } }
+  /* photos are unveiled like a curtain going up, and settle from a gentle zoom */
+  .js .album > li.come, .js .academy figure.come { opacity: 1; transform: none; clip-path: inset(100% 0 0 0 round 20px); transition: clip-path 1.3s var(--slow) calc(var(--i, 0) * 90ms) }
+  .js .academy figure.come { clip-path: inset(100% 0 0 0 round 200px 200px 24px 24px) }
+  .js .album > li.come img, .js .academy figure.come img { transform: scale(1.18); transition: transform 1.8s var(--slow) calc(var(--i, 0) * 90ms) }
+  .js .album > li.come.in { clip-path: inset(0 0 0 0 round 20px) } .js .academy figure.come.in { clip-path: inset(0 0 0 0 round 200px 200px 24px 24px) }
+  .js .album > li.come.in img, .js .academy figure.come.in img { transform: none }
+  .academy figure.in img { animation: breathe 14s ease-in-out 2s infinite alternate } @keyframes breathe { to { transform: scale(1.07) } }
+  .album > li:not([hidden]) { animation: appear .7s var(--slow) } @keyframes appear { from { opacity: 0; transform: scale(.96) } }
+  /* a slow line of light runs over the main buttons */
+  .first, .gold { position: relative; overflow: hidden; isolation: isolate }
+  .first::after, .gold::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .28) 50%, transparent 70%); transform: translateX(-130%); animation: shine 6s ease-in-out 3s infinite; pointer-events: none }
+  .gold::after { background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .6) 50%, transparent 70%) }
+  @keyframes shine { 0% { transform: translateX(-130%) } 28%, 100% { transform: translateX(130%) } }
+  .viewer[open] { animation: pop .5s var(--slow) } .viewer[open]::backdrop { animation: fade .4s ease } @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.95) } } @keyframes fade { from { opacity: 0 } }
+  .done.shown { animation: pop .7s var(--slow) }
+  .done.shown .tick circle { stroke-dasharray: 176; animation: draw .9s var(--slow) .1s both } .done.shown .tick path { stroke-dasharray: 40; animation: draw .6s var(--slow) .65s both } @keyframes draw { from { stroke-dashoffset: var(--len, 176) } }
+  .done.shown .tick path { --len: 40 }
+  .times span { transition: background .3s, color .3s, border-color .3s, transform .3s var(--slow) } .times input:checked + span { transform: scale(1.03) }
+}
+
+/* ---------------------------------------------------------------- tablets and phones */
+@media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, 1fr) } .ways { grid-template-columns: repeat(2, 1fr) } }
+@media (max-width: 860px) {
+  .bar nav { display: none } .bar .button { margin-left: auto }
+  .academy { grid-template-columns: 1fr } .academy figure { justify-self: center; width: min(78%, 320px) }
+  .album { grid-template-columns: repeat(2, 1fr) }
+}
+@media (max-width: 700px) {
+  :root { --bar: 64px }
+  body { font-size: 16px }
+  section:not(.hero) { padding: 76px var(--gutter) }
+  .mark b { font-size: 26px } .mark span { font-size: 8.5px }
+  .hero { align-items: flex-end; padding: 0 var(--gutter) calc(30px + env(safe-area-inset-bottom)) }
+  .hero::after { content: ''; position: absolute; inset: 36% 0 0; background: linear-gradient(rgb(251 246 241 / 0), rgb(251 246 241 / .94) 18%, var(--ivory) 42%); pointer-events: none }
+  .hero-words { z-index: 1 }
+  .hero h1 { font-size: clamp(38px, 11vw, 52px); margin-top: 12px }
+  .lead { font-size: 16px; margin-top: 14px } .telugu { font-size: 15px }
+  .hero .buttons { margin-top: 20px } .buttons .button { flex: 1 1 100% }
+  .proof { margin-top: 20px; gap: 6px 16px; font-size: 13px; max-width: none } .proof b { font-size: 19px }
+  .ribbon { font-size: 20px; padding: 13px 0 }
+  .cards { grid-template-columns: 1fr; gap: 12px } .cards li { padding: 22px 20px 18px }
+  .album { gap: 10px } .album span { font-size: 17px; padding: 30px 12px 10px }
+  #booking { grid-template-columns: 1fr; gap: 16px; border-radius: 22px }
+  .ways { grid-template-columns: 1fr }
+  .head { margin-bottom: 32px }
+  .academy .buttons .button { flex: 1 1 100% }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } #studio { transition: none } }

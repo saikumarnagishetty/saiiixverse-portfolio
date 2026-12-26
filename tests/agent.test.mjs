@@ -58,3 +58,16 @@ test('a badly pasted key is tidied', async () => {
   const { tidyKey } = await import('../worker/gemini.js')
   for (const pasted of ['abc-123', ' abc-123\n', '"abc-123"', 'GEMINI_API_KEY="abc-123" ']) assert.equal(tidyKey(pasted), 'abc-123')
 })
+
+test('the Pooja booking form offers exactly what the server accepts', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const html = await readFile(new URL('../pooja/index.html', import.meta.url), 'utf8')
+  const form = html.slice(html.indexOf('<form id="booking"'), html.indexOf('</form>'))
+  const offered = [...form.matchAll(/<option>([^<]+)<\/option>/g)].map((m) => m[1].replace(/&amp;/g, '&'))
+  const times = [...form.matchAll(/name="time" value="([^"]+)"/g)].map((m) => m[1])
+  assert.deepEqual(offered, CLIENTS.pooja.booking.services)
+  assert.deepEqual(times, CLIENTS.pooja.booking.times)
+  for (const m of html.matchAll(/data-book="([^"]+)"/g)) assert.ok(CLIENTS.pooja.booking.services.includes(m[1]), m[1])
+  const prompt = buildPrompt(CLIENTS.pooja, { voice: false, lang: 'te' })
+  assert.ok(prompt.includes('Book an appointment') && prompt.includes('occasion'))
+})

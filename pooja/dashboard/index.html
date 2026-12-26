@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#6a1230">
+  <title>Dashboard · Pooja Beauty Parlour</title>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+</head>
+<body>
+  <main>
+    <section id="login" hidden>
+      <p class="mark"><b>Pooja</b><span>Beauty Parlour &amp; Academy</span></p>
+      <h1>Your bookings</h1>
+      <form>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <p class="problem" role="alert" hidden></p>
+        <button class="go" type="submit">Sign in</button>
+      </form>
+      <p class="soft">Want to see how it looks first? <a href="#example">Open an example</a></p>
+    </section>
+
+    <section id="board" hidden>
+      <header class="top">
+        <p class="mark"><b>Pooja</b><span>Dashboard</span></p>
+        <button class="plain" type="button" data-out>Sign out</button>
+      </header>
+      <p class="example" hidden>This is an example with made-up bookings, so you can see how it works. <a href="#">Sign in</a> to see the real ones.</p>
+      <ul class="tiles">
+        <li><b data-count="new">0</b><span>new requests</span></li>
+        <li><b data-count="soon">0</b><span>confirmed, coming up</span></li>
+        <li><b data-count="ai">0</b><span>AI enquiries with a number</span></li>
+      </ul>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="bookings">Bookings</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="talks">AI enquiries</button>
+      </div>
+      <div class="filters" data-for="bookings">
+        <button type="button" aria-pressed="true" data-filter="open">Coming up</button>
+        <button type="button" aria-pressed="false" data-filter="all">All</button>
+        <button type="button" aria-pressed="false" data-filter="closed">Done or cancelled</button>
+      </div>
+      <ul class="list" id="bookings"></ul>
+      <ul class="list" id="talks" hidden></ul>
+      <p class="soft note" data-ai hidden>The AI assistant is taking names and numbers. To let it talk in Telugu, Hindi and English, add the parlour's Gemini key.</p>
+    </section>
+  </main>
+  <script type="module" src="./dashboard.js"></script>
+</body>
+</html>

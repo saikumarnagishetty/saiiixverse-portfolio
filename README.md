@@ -74,3 +74,15 @@ Intended for `saikumarnagishetty/saiiixverse-portfolio`.
 ## New 3D home page (preview)
 
 `/new/` is the proposed dark cinematic 3D design (`new/index.html`, `studio/`). It is hidden from search engines and nothing links to it. The live home page is still `index.html`.
+
+## Pooja Beauty Parlour demo
+
+`/pooja/` is a client demo: a 3D beauty studio first screen, services, an album of their own Instagram work, the academy,
+pre-booking and contact. It is hidden from search engines. Files: `pooja/` (page, 3D studio, dashboard) and
+`public/pooja/work/` (photos from @pooja_beauty_parlour_wgl, for this client only: do not reuse them in other demos).
+
+- **Bookings** go to `/api/agent/booking` and are kept in the parlour's own store. The visitor can also send them on WhatsApp.
+- **Dashboard** for the owner: `/pooja/dashboard/` (`#example` shows made-up data). Add the secret
+  `POOJA_DASHBOARD_PASSWORD` (10 or more characters) in Cloudflare. The admin password opens it too.
+- **AI button**: the `pooja` client in `worker/clients.js` is live for everyone. Until the secret `POOJA_GEMINI_API_KEY`
+  (the parlour's own key) is added, it takes a name and number instead of talking.

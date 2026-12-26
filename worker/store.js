@@ -5,7 +5,7 @@ const KEEP_WITHOUT_NUMBER = 30 * DAY
 const KEEP_LEADS = 365 * DAY
 export const LOGIN_HOURS = 12
 /** The limits follow the Indian day. */
-const today = () => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)
+export const today = (later = 0) => new Date(Date.now() + 5.5 * 3_600_000 + later * DAY).toISOString().slice(0, 10)
 
 /** One store per business: its conversations, its leads and today's counts. */
 export class AgentStore extends DurableObject {
@@ -19,7 +19,11 @@ export class AgentStore extends DurableObject {
         summary TEXT, name TEXT DEFAULT '', phone TEXT DEFAULT '', wants TEXT DEFAULT '', status TEXT DEFAULT 'new');
       CREATE INDEX IF NOT EXISTS by_time ON talks (started);
       CREATE TABLE IF NOT EXISTS counts (day TEXT, what TEXT, n INTEGER, PRIMARY KEY (day, what));
-      CREATE TABLE IF NOT EXISTS logins (token TEXT PRIMARY KEY, until INTEGER);`)
+      CREATE TABLE IF NOT EXISTS logins (token TEXT PRIMARY KEY, until INTEGER);
+      CREATE TABLE IF NOT EXISTS bookings (
+        id TEXT PRIMARY KEY, made INTEGER, service TEXT, day TEXT, time TEXT, name TEXT, phone TEXT, note TEXT DEFAULT '',
+        page TEXT DEFAULT '', status TEXT DEFAULT 'new');
+      CREATE INDEX IF NOT EXISTS bookings_by_day ON bookings (day);`)
   }
 
   /** Counts one use of each, or refuses all of them. `limits`: [[what, most], ...] */
@@ -99,6 +103,22 @@ export class AgentStore extends DurableObject {
 
   setStatus(id, status) { this.sql.exec('UPDATE talks SET status = ? WHERE id = ?', status, id) }
 
+  /** A booking asked for on the website. The owner confirms it. */
+  saveBooking({ id, service, day, time, name, phone, note, page }) {
+    this.tidy()
+    this.sql.exec('INSERT INTO bookings (id, made, service, day, time, name, phone, note, page) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      id, Date.now(), service, day, time, name, phone, note, page)
+  }
+
+  /** Open ones first, the nearest day first. */
+  bookings() {
+    return this.sql.exec("SELECT id, made, service, day, time, name, phone, note, status FROM bookings ORDER BY status IN ('done', 'cancelled'), day, made LIMIT 500").toArray()
+  }
+
+  setBooking(id, status) { this.sql.exec('UPDATE bookings SET status = ? WHERE id = ?', status, id) }
+
+  removeBooking(id) { this.sql.exec('DELETE FROM bookings WHERE id = ?', id) }
+
   remove(id) { this.sql.exec('DELETE FROM talks WHERE id = ?', id) }
 
   login(token) {
@@ -113,5 +133,6 @@ export class AgentStore extends DurableObject {
   tidy() {
     this.sql.exec("DELETE FROM talks WHERE (phone = '' AND started < ?) OR started < ?", Date.now() - KEEP_WITHOUT_NUMBER, Date.now() - KEEP_LEADS)
     this.sql.exec('DELETE FROM counts WHERE day < ?', today())
+    this.sql.exec('DELETE FROM bookings WHERE made < ?', Date.now() - KEEP_LEADS)
   }
 }
