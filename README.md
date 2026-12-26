@@ -89,3 +89,9 @@ The About portrait is cut from the parlour's own poster on Google Maps; "since 2
   `POOJA_DASHBOARD_PASSWORD` (10 or more characters) in Cloudflare. The admin password opens it too.
 - **AI button**: the `pooja` client in `worker/clients.js` is live for everyone. Until the secret `POOJA_GEMINI_API_KEY`
   (the parlour's own key) is added, it takes a name and number instead of talking.
+
+## Aurelia demo
+
+`/aurelia/` is a made-up bridal studio for showing new clients what we build: a different design from the Pooja page,
+the same 3D beauty kit (`pooja/studio.js`, with its own places), and free Unsplash stock photos in `public/aurelia/`.
+Its booking form sends nothing; the page says so.

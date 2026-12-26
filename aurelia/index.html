@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Aurelia Bridal Studio &amp; Academy · a demo website by saiiiXverse</title>
+  <meta name="description" content="A demo website for a bridal makeup studio and beauty academy, made by saiiiXverse.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0e3236">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+</head>
+<body>
+  <a class="skip" href="#services">Skip to the page</a>
+  <header class="bar">
+    <a class="mark" href="#top" aria-label="Aurelia Bridal Studio, back to the top"><b>Aurelia</b><span>Bridal Studio</span></a>
+    <nav id="menu" aria-label="Main">
+      <a href="#services">Services</a>
+      <a href="#packages">Packages</a>
+      <a href="#gallery">Brides</a>
+      <a href="#studio">Studio</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#contact">Contact</a>
+      <a class="btn rose menu-book" href="#book">Book a trial</a>
+    </nav>
+    <a class="btn ink small book-now" href="#book">Book a trial</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open the menu"><span></span><span></span></button>
+  </header>
+  <canvas id="kit" aria-hidden="true"></canvas>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="hero-words">
+        <p class="kicker">Bridal makeup studio &amp; academy</p>
+        <h1>Your wedding look, <em>perfected</em></h1>
+        <p class="lead">HD and airbrush bridal makeup, hair and draping by one artist who stays with you from the first trial to the last photo.</p>
+        <div class="actions">
+          <a class="btn rose" href="#book">Book a bridal trial</a>
+          <a class="btn line" href="#gallery">See our brides</a>
+        </div>
+        <ul class="points">
+          <li><b>HD &amp; airbrush</b>makeup</li>
+          <li><b>Hair &amp; draping</b>included</li>
+          <li><b>Trial</b>before the day</li>
+        </ul>
+      </div>
+      <figure class="frame">
+        <div class="photo">
+          <img src="/aurelia/hero-tikka.webp" srcset="/aurelia/hero-tikka-s.webp 480w, /aurelia/hero-tikka.webp 960w" sizes="(max-width: 760px) 80vw, 440px" width="960" height="1238" fetchpriority="high" alt="A bride smiling with her eyes closed as her maang tikka is set in place">
+        </div>
+        <figcaption><span>Getting ready</span>The last touch before the vows</figcaption>
+      </figure>
+    </section>
+
+    <div class="marquee" aria-hidden="true"><p><span>Bridal makeup</span><span>Engagement glow</span><span>Reception looks</span><span>Hair styling</span><span>Saree draping</span><span>Nail art</span><span>Beauty academy</span><span>Bridal makeup</span><span>Engagement glow</span><span>Reception looks</span><span>Hair styling</span><span>Saree draping</span><span>Nail art</span><span>Beauty academy</span></p></div>
+
+    <section class="services" id="services">
+      <div class="title">
+        <p class="kicker">Services</p>
+        <h2>Everything for <em>the big day</em></h2>
+      </div>
+      <div class="menu-list">
+        <ol>
+          <li class="on" data-photo="bride-kundan"><button type="button"><span class="n">01</span><span class="t">Bridal makeup</span><span class="d">HD and airbrush, made to last from the muhurtham to the reception.</span></button></li>
+          <li data-photo="bride-blush"><button type="button"><span class="n">02</span><span class="t">Engagement &amp; reception</span><span class="d">Soft glam or full glam, matched to your outfit and the lights.</span></button></li>
+          <li data-photo="stylist"><button type="button"><span class="n">03</span><span class="t">Hair styling</span><span class="d">Buns, braids, flower work and soft waves that stay in place.</span></button></li>
+          <li data-photo="bride-red-veil"><button type="button"><span class="n">04</span><span class="t">Saree &amp; dupatta draping</span><span class="d">Neat pleats, a secure drape and a veil that sits just right.</span></button></li>
+          <li data-photo="nails"><button type="button"><span class="n">05</span><span class="t">Nail art</span><span class="d">Gel, chrome and hand-painted designs for every function.</span></button></li>
+          <li data-photo="bride-mehendi"><button type="button"><span class="n">06</span><span class="t">Pre-bridal glow</span><span class="d">Skin and hair care in the weeks before the wedding.</span></button></li>
+        </ol>
+        <figure class="show" aria-hidden="true">
+          <img class="on" src="/aurelia/bride-kundan.webp" width="553" height="831" alt="" data-name="bride-kundan">
+        </figure>
+      </div>
+    </section>
+
+    <section class="packages" id="packages">
+      <div class="title center">
+        <p class="kicker">Bridal packages</p>
+        <h2>Pick your <em>package</em></h2>
+        <p>Every package starts with a trial. Prices depend on the look and the number of functions.</p>
+      </div>
+      <ul class="tiers">
+        <li><p class="tier">Engagement Glow</p><h3>One function</h3><ul><li>Makeup trial</li><li>HD makeup and hair</li><li>Saree or lehenga draping</li></ul><a class="btn line" href="#book" data-book="Engagement Glow package">Ask for this</a></li>
+        <li class="best"><p class="flag">Most chosen</p><p class="tier">Bridal Classic</p><h3>Wedding day</h3><ul><li>Makeup trial</li><li>HD or airbrush bridal makeup</li><li>Bridal hair with flowers</li><li>Draping and dupatta setting</li></ul><a class="btn rose" href="#book" data-book="Bridal Classic package">Ask for this</a></li>
+        <li><p class="tier">Royal Bride</p><h3>All functions</h3><ul><li>Pre-bridal glow sessions</li><li>Engagement, haldi, wedding, reception</li><li>Hair, draping and nail art</li></ul><a class="btn line" href="#book" data-book="Royal Bride package">Ask for this</a></li>
+      </ul>
+    </section>
+
+    <section class="gallery" id="gallery">
+      <div class="title">
+        <p class="kicker">Our brides</p>
+        <h2>The <em>Aurelia</em> brides</h2>
+        <p class="hint">Swipe or drag to see more</p>
+      </div>
+      <ul class="strip">
+        <li><img src="/aurelia/bride-velvet-s.webp" data-full="/aurelia/bride-velvet.webp" width="420" height="631" loading="lazy" decoding="async" alt="A bride in a red velvet lehenga against a gold backdrop"></li>
+        <li><img src="/aurelia/bride-kundan-s.webp" data-full="/aurelia/bride-kundan.webp" width="420" height="631" loading="lazy" decoding="async" alt="A smiling bride in kundan jewellery and a pink lehenga"></li>
+        <li><img src="/aurelia/bride-profile-s.webp" data-full="/aurelia/bride-profile.webp" width="420" height="632" loading="lazy" decoding="async" alt="A bride in profile with mehendi and a chandbali earring"></li>
+        <li><img src="/aurelia/bride-blush-s.webp" data-full="/aurelia/bride-blush.webp" width="420" height="631" loading="lazy" decoding="async" alt="A bride in a blush pink lehenga and veil"></li>
+        <li><img src="/aurelia/bride-orchid-s.webp" data-full="/aurelia/bride-orchid.webp" width="420" height="631" loading="lazy" decoding="async" alt="A bride with a gold maang tikka and nath, smiling down"></li>
+        <li><img src="/aurelia/bride-red-look-s.webp" data-full="/aurelia/bride-red-look.webp" width="420" height="631" loading="lazy" decoding="async" alt="A bride in red looking over her shoulder"></li>
+        <li><img src="/aurelia/bride-red-veil-s.webp" data-full="/aurelia/bride-red-veil.webp" width="420" height="631" loading="lazy" decoding="async" alt="A bride in a red lehenga with her veil over her head"></li>
+        <li><img src="/aurelia/bride-mehendi-s.webp" data-full="/aurelia/bride-mehendi.webp" width="420" height="631" loading="lazy" decoding="async" alt="A bride smiling, her mehendi hand at her face"></li>
+        <li><img src="/aurelia/bride-window-s.webp" data-full="/aurelia/bride-window.webp" width="420" height="631" loading="lazy" decoding="async" alt="A bride smiling behind a window, in a red saree"></li>
+      </ul>
+      <dialog class="viewer" aria-label="Photo"><img alt=""><button type="button" class="shut" aria-label="Close">×</button></dialog>
+    </section>
+
+    <section class="studio" id="studio">
+      <div class="pics">
+        <img class="big" src="/aurelia/salon-gold.webp" width="554" height="831" loading="lazy" decoding="async" alt="A salon in warm gold light, with leather chairs and lit mirrors">
+        <img class="small" src="/aurelia/salon-mirror-s.webp" width="420" height="631" loading="lazy" decoding="async" alt="A styling chair in front of a round lit mirror">
+      </div>
+      <div class="words">
+        <p class="kicker">The studio &amp; academy</p>
+        <h2>A calm room for a <em>busy day</em></h2>
+        <p>Private bridal rooms, warm light that shows true colour, and everything a bride and her family need on the morning of the wedding.</p>
+        <p>The academy teaches makeup, hair and draping on real looks, in small batches, with a certificate at the end.</p>
+        <ul class="ticks"><li>Private bridal room</li><li>Makeup, hair and draping courses</li><li>Small batches, real practice</li></ul>
+        <a class="btn ink" href="#book" data-book="Academy enquiry">Ask about the academy</a>
+      </div>
+    </section>
+
+    <section class="reviews" id="reviews">
+      <div class="title center">
+        <p class="kicker">Reviews</p>
+        <h2>What our <em>brides</em> say</h2>
+      </div>
+      <div class="review-box">
+        <p class="g"><span aria-hidden="true">★</span> Google reviews</p>
+        <p>On your own website, your real Google rating and the newest reviews show here, with a button to read them all and one to write a review.</p>
+        <a class="btn ink" href="#book">Book a trial</a>
+      </div>
+    </section>
+
+    <section class="book" id="book">
+      <div class="title center">
+        <p class="kicker">Book</p>
+        <h2>Book your <em>bridal trial</em></h2>
+        <p>Choose a day and a time. We call you back to confirm.</p>
+      </div>
+      <form id="booking" novalidate>
+        <label class="wide">What would you like?
+          <select name="service" required>
+            <option value="" disabled selected>Choose a service</option>
+            <option>Bridal makeup</option><option>Engagement / reception look</option><option>Hair styling</option><option>Saree draping</option><option>Nail art</option><option>Pre-bridal glow</option>
+            <option>Engagement Glow package</option><option>Bridal Classic package</option><option>Royal Bride package</option><option>Academy enquiry</option>
+          </select>
+        </label>
+        <label>Preferred day<input type="date" name="day" required></label>
+        <fieldset class="times"><legend>Time of day</legend>
+          <label><input type="radio" name="time" value="Morning" required><span>Morning</span></label>
+          <label><input type="radio" name="time" value="Afternoon"><span>Afternoon</span></label>
+          <label><input type="radio" name="time" value="Evening"><span>Evening</span></label>
+        </fieldset>
+        <label>Your name<input name="name" autocomplete="name" maxlength="80" required></label>
+        <label>Phone<input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="98765 43210" required></label>
+        <p class="problem wide" role="alert" hidden></p>
+        <button class="btn rose wide" type="submit">Send booking request</button>
+        <p class="fine wide">This is a demo: nothing is sent. On your own website, the request reaches your dashboard and WhatsApp.</p>
+      </form>
+      <div class="done" hidden tabindex="-1">
+        <p class="kicker">Demo</p>
+        <h3></h3>
+        <p class="what"></p>
+        <button class="btn line dark" type="button" data-again>Try again</button>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="words">
+        <p class="kicker">Visit</p>
+        <h2>Come in for a <em>trial</em></h2>
+        <p class="where">Your studio address here<br>Your area, your city</p>
+        <p class="hours"><b>Open every day</b>10 AM to 8 PM</p>
+        <div class="actions"><a class="btn rose" href="#book">Book a trial</a><a class="btn line" href="#top">Back to the top</a></div>
+      </div>
+      <figure class="nails"><img src="/aurelia/polish-wall-s.webp" width="420" height="631" loading="lazy" decoding="async" alt="A wall of nail polish bottles on brass shelves"></figure>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><b>Aurelia</b> is a demo website. Its name, address and packages are made up; the photos are free stock photos from Unsplash.</p>
+    <p>Website, 3D and booking by <a href="/new/">saiiiXverse</a></p>
+  </footer>
+  <script type="module" src="/aurelia/main.js"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 const FIRST_FONTS = {
   'new/index.html': [/mona-sans-latin-wdth-normal-[^/]+\.woff2$/],
   'pooja/index.html': [/cormorant-garamond-latin-wght-normal-[^/]+\.woff2$/, /manrope-latin-wght-normal-[^/]+\.woff2$/],
+  'aurelia/index.html': [/playfair-display-latin-wght-normal-[^/]+\.woff2$/, /dm-sans-latin-wght-normal-[^/]+\.woff2$/],
 };
 const startStageEarly = () => ({
   name: 'start-stage-early',
@@ -26,4 +27,4 @@ const startStageEarly = () => ({
 });
 
 // The live page, the new design at /new/, and the Pooja Beauty Parlour demo at /pooja/ with its dashboard.
-export default defineConfig({plugins:[react(),startStageEarly()],build:{rollupOptions:{input:{main:'index.html',new:'new/index.html',pooja:'pooja/index.html',poojaDashboard:'pooja/dashboard/index.html'}},chunkSizeWarningLimit:900}});
+export default defineConfig({plugins:[react(),startStageEarly()],build:{rollupOptions:{input:{main:'index.html',new:'new/index.html',pooja:'pooja/index.html',poojaDashboard:'pooja/dashboard/index.html',aurelia:'aurelia/index.html'}},chunkSizeWarningLimit:900}});

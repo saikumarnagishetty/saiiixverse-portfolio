@@ -25,14 +25,14 @@ function picture(w, h, draw) {
 // ---------------------------------------------------------------- where each tool rests, section by section
 // Hero places are around the arch: x and y in half-widths and half-heights of the photo, from its middle.
 // Section places are on the screen: x and y from -1 to 1, left to right and bottom to top. z brings a tool closer.
-const HERO = {
+export const HERO = {
   wide: { eyeliner: [-0.8, 1.0, 1.4, 0.9], palette: [-1.12, 0.66, 0.5, 1], sponge: [-1.3, 0.3, 0.2, 0.8], lipWine: [-1.14, 0.06, 1.5, 1], lipRed: [-0.94, -0.3, 0.5, 0.9],
     brushPowder: [-1.26, -0.62, 0.9, 1.15], compact: [-0.86, -0.98, 1.7, 0.9], comb: [-0.3, -1.1, 2.1, 1], straightener: [0.42, -1.08, 1.3, 1.2],
     jhumka: [0.84, 1.0, 1.1, 0.8], dryer: [1.38, 0.46, 0.3, 1.05], perfume: [1.17, -0.12, 1.3, 1], polishRani: [1.04, -0.66, 1.9, 0.85], scissors: [1.3, -1.0, 0.8, 1] },
   narrow: { eyeliner: [-0.86, 1.03, 1.3, 0.9], palette: [-1.14, 0.62, 1.0, 0.9], lipWine: [-1.17, 0.04, 1.5, 1], brushPowder: [-1.2, -0.6, 0.8, 1.05], compact: [-0.98, -1.0, 1.8, 0.8],
     jhumka: [0.88, 1.0, 1.0, 0.9], dryer: [1.18, 0.5, 0.6, 1], perfume: [1.17, -0.14, 1.2, 0.95], polishRani: [1.13, -0.68, 1.6, 0.9], scissors: [1.0, -1.03, 1.2, 0.9] },
 }
-const PLACES = {
+export const PLACES = {
   about: { mirror: [-0.9, 0.42, 0.5, 1], brushBlush: [-0.86, -0.3, 1.1, 1], lipNude: [-0.95, -0.72, 0.3, 1], comb: [0.9, 0.55, 0.6, 1], scissors: [0.88, -0.06, 1.2, 1], sunscreen: [0.93, -0.62, 0.4, 1] },
   services: { palette: [-0.88, 0.55, 0.8, 1], brushPowder: [-0.92, 0.04, 1.2, 1], eyeliner: [-0.85, -0.42, 0.5, 1], mascara: [-0.94, -0.76, 1.4, 1],
     polishRani: [0.9, 0.6, 0.6, 1], polishWine: [0.84, 0.22, 1.4, 1], perfume: [0.92, -0.28, 0.8, 1], sunscreen: [0.88, -0.72, 1.2, 1] },
@@ -43,7 +43,7 @@ const PLACES = {
   visit: { mirror: [-0.9, -0.15, 0.8, 1], lipNude: [-0.88, -0.7, 1.2, 1], mascara: [-0.93, 0.55, 1.0, 1], comb: [0.9, 0.52, 1.2, 1], chair: [0.85, -0.38, 0.6, 1] },
 }
 
-export async function buildKit(canvas, { lite }) {
+export async function buildKit(canvas, { lite, hero: HEROES = HERO, places: SPOTS = PLACES }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; renderer.setClearColor(0x000000, 0)
   const scene = new THREE.Scene()
@@ -287,10 +287,10 @@ export async function buildKit(canvas, { lite }) {
   function place(name, section, arch, into) {
     const k = kit[name]
     if (section === 'top' && arch) {
-      const p = HERO[narrow ? 'narrow' : 'wide'][name]
+      const p = HEROES[narrow ? 'narrow' : 'wide'][name]
       if (p) { into.x = ((arch.x + p[0] * arch.w / 2) / vw) * 2 - 1; into.y = 1 - ((arch.y - p[1] * arch.h / 2) / vh) * 2; into.z = p[2]; into.s = p[3]; into.on = 1; return into }
     } else {
-      const p = PLACES[section]?.[name]
+      const p = SPOTS[section]?.[name]
       // on a phone or tablet the tools only peek in at the edges; on a laptop they move out as the screen narrows
       const f = clamp((vw - 1000) / 700)
       if (p) { into.x = vw < 1100 ? Math.sign(p[0]) * 1.1 : Math.sign(p[0]) * mix(1.03, Math.abs(p[0]), f); into.y = p[1]; into.z = p[2]; into.s = p[3] * (vw < 1100 ? 0.85 : mix(0.8, 1, f)); into.on = 1; return into }
@@ -356,5 +356,5 @@ export async function buildKit(canvas, { lite }) {
   for (const it of Object.values(kit)) it.holder.visible = true
   await renderer.compileAsync(scene, camera)
   for (const it of Object.values(kit)) it.holder.visible = false
-  return { draw, resize, renderer, sections: ['top', ...Object.keys(PLACES)] }
+  return { draw, resize, renderer, sections: ['top', ...Object.keys(SPOTS)] }
 }
