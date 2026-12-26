@@ -188,6 +188,7 @@ section:not(.hero) { padding: 110px var(--gutter) }
 
 /* ---------------------------------------------------------------- tablets and phones */
 @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, 1fr) } .ways { grid-template-columns: repeat(2, 1fr) } }
+@media (min-width: 861px) and (max-width: 1240px) { .hero-words { max-width: 430px } .hero h1 { font-size: clamp(40px, 5.1vw, 60px) } .lead { font-size: 16.5px } }
 @media (max-width: 860px) {
   .bar nav { display: none } .bar .button { margin-left: auto }
   .academy { grid-template-columns: 1fr } .academy figure { justify-self: center; width: min(78%, 320px) }

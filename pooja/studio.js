@@ -250,7 +250,10 @@ export async function buildStudio(canvas, { lite }) {
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
     // what has to fit: the whole vanity on a wide screen; on a phone the middle of it, mirror to counter
     far = narrow ? Math.max(4.1 / (2 * tan), 4.5 / (2 * tan * camera.aspect)) : Math.max(4.3 / (2 * tan), 6.9 / (2 * tan * camera.aspect))
-    camera.setViewOffset(w, h, narrow ? 0 : -w * Math.min(0.2, 0.15 + 0.08 * (camera.aspect - 1.3)), narrow ? h * 0.25 : h * 0.02, w, h)
+    // between a tablet and a laptop the words take more of the width: the vanity steps back and further right
+    const tight = narrow ? 0 : clamp((1240 - w) / 400)
+    far *= 1 + 0.14 * tight
+    camera.setViewOffset(w, h, narrow ? 0 : -w * (Math.min(0.2, 0.15 + 0.08 * (camera.aspect - 1.3)) + 0.07 * tight), narrow ? h * 0.25 : h * 0.02, w, h)
     camera.updateProjectionMatrix()
     dust.material.uniforms.dpr.value = dpr * h / 800
   }
