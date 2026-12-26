@@ -38,7 +38,7 @@ for (const h of $$('h1, h2')) {
 requestAnimationFrame(() => requestAnimationFrame(() => $('.hero').classList.add('in')))
 
 const seen = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target) } }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' })
-$$('.head, .cards > li, .album > li, .academy figure, .academy .words, .portrait, .about .words, .review-card, .visit .where, .map, #booking, .more').forEach((el, i) => { el.classList.add('come'); el.style.setProperty('--i', i % 4); seen.observe(el) })
+$$('.head, .cards > li, .album > li, .academy figure, .academy .words, .portrait, .about .words, .inside, .review-card, .visit .where, .map, #booking, .more').forEach((el, i) => { el.classList.add('come'); el.style.setProperty('--i', i % 4); seen.observe(el) })
 
 // a mouse wheel glides instead of jumping; phones keep their own scrolling, which is already smooth
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !still.matches) {

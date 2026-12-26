@@ -40,7 +40,7 @@ const PLACES = {
   academy: { brushThin: [-0.9, 0.56, 0.8, 1], mirror: [-0.88, -0.1, 1.0, 1], sponge: [-0.94, -0.62, 1.5, 1.1], scissors: [0.9, 0.5, 1.2, 1], dryer: [0.88, 0.06, 0.6, 1], chair: [0.85, -0.55, 0.4, 1] },
   reviews: { lipWine: [-0.88, 0.45, 1.0, 1], compact: [-0.92, -0.35, 0.8, 1], jhumka: [-0.84, -0.8, 1.4, 1], perfume: [0.9, 0.38, 1.2, 1], polishWine: [0.88, -0.42, 1.0, 1] },
   book: { lipRed: [-0.9, 0.55, 0.9, 1], palette: [-0.88, -0.12, 0.6, 1], brushBlush: [-0.94, -0.66, 1.3, 1], dryer: [0.9, 0.5, 0.8, 1], straightener: [0.85, -0.08, 1.0, 1], sunscreen: [0.92, -0.66, 1.5, 1] },
-  visit: { mirror: [-0.9, 0.32, 0.8, 1], lipNude: [-0.88, -0.48, 1.2, 1], mascara: [-0.93, 0.82, 1.0, 1], comb: [0.9, 0.52, 1.2, 1], chair: [0.85, -0.38, 0.6, 1] },
+  visit: { mirror: [-0.9, -0.15, 0.8, 1], lipNude: [-0.88, -0.7, 1.2, 1], mascara: [-0.93, 0.55, 1.0, 1], comb: [0.9, 0.52, 1.2, 1], chair: [0.85, -0.38, 0.6, 1] },
 }
 
 export async function buildKit(canvas, { lite }) {

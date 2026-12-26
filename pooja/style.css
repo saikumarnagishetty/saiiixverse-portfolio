@@ -101,10 +101,10 @@ section:not(.hero) { position: relative; padding: 120px var(--gutter) }
 /* ---------------------------------------------------------------- about: champagne and gold */
 .about { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 110px); align-items: center; max-width: 1320px; margin: 0 auto;
   background: radial-gradient(60% 70% at 0% 0%, #fff6e8, transparent 70%), linear-gradient(160deg, #f8edde, #f1dfc6) }
-.about, .academy, .visit { max-width: none; padding-left: max(var(--gutter), calc((100vw - 1240px) / 2)); padding-right: max(var(--gutter), calc((100vw - 1240px) / 2)) }
+section.about, section.academy, section.visit { max-width: none; padding-left: max(var(--gutter), calc((100vw - 1240px) / 2)); padding-right: max(var(--gutter), calc((100vw - 1240px) / 2)) }
 .portrait { position: relative; margin: 0; justify-self: center; width: min(100%, 430px) }
 .portrait::before { content: ''; position: absolute; inset: 22px -22px -22px 22px; border: 1px solid var(--gold); border-radius: 220px 220px 20px 20px; opacity: .7 }
-.portrait img { position: relative; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 20%; border-radius: 220px 220px 20px 20px; box-shadow: 0 40px 70px -40px rgb(58 7 23 / .7) }
+.portrait img { position: relative; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 30%; border-radius: 220px 220px 20px 20px; box-shadow: 0 40px 70px -40px rgb(58 7 23 / .7) }
 .portrait figcaption { position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%); white-space: nowrap; padding: 8px 18px; border-radius: 30px; background: var(--wine); color: #fbe7d5; font-family: var(--serif); font-style: italic; font-size: 18px; box-shadow: 0 10px 24px -12px rgb(58 7 23 / .8) }
 .about h2 { margin-top: 14px }
 .about .words > p:not(.eyebrow):not(.sign) { margin-top: 18px; color: var(--ink-soft); max-width: 34em }
@@ -113,6 +113,13 @@ section:not(.hero) { position: relative; padding: 120px var(--gutter) }
 .facts b { display: block; font-family: var(--serif); font-size: 30px; font-weight: 600; line-height: 1; color: var(--wine) }
 .facts span { display: block; margin-top: 6px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft) }
 .sign { margin-top: 30px; font-family: var(--serif); font-style: italic; font-size: 44px; line-height: 1; color: var(--gold) }
+.inside { grid-column: 1 / -1; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; margin: 30px 0 0; padding: 0; list-style: none }
+.inside li { position: relative; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 60px -36px rgb(58 7 23 / .7) }
+.inside img { width: 100%; height: clamp(220px, 24vw, 340px); object-fit: cover }
+.inside span { position: absolute; left: 14px; bottom: 14px; padding: 6px 14px; border-radius: 30px; background: rgb(255 250 245 / .9); color: var(--wine); font-family: var(--serif); font-style: italic; font-size: 17px }
+.board { margin: 22px 0 0; max-width: 460px; border-radius: 20px; overflow: hidden; border: 1px solid rgb(165 119 47 / .45); background: #1d0d12; box-shadow: 0 30px 60px -36px rgb(58 7 23 / .8) }
+.board img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover }
+.board figcaption { padding: 10px 16px; font-size: 13.5px; font-weight: 650; color: var(--gold-soft) }
 .sign span { display: block; margin-top: 8px; font-family: var(--sans); font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-soft) }
 
 /* ---------------------------------------------------------------- services: rose blush with rani pink */
@@ -252,11 +259,12 @@ address { margin-top: 22px; font-style: normal; font-size: 18px; line-height: 1.
   .slide.on { animation: drift 9s ease-out both } @keyframes drift { from { transform: scale(1.12) } to { transform: scale(1.0) } }
   .arch::after { background-size: 100% 100%, 300% 100%, 100% 100%; background-position: 0 0, 160% 0, 0 0; animation: sweep 9s ease-in-out 2.4s infinite }
   @keyframes sweep { 0% { background-position: 0 0, 160% 0, 0 0 } 30%, 100% { background-position: 0 0, -60% 0, 0 0 } }
-  /* photos are unveiled like a curtain going up, and settle from a gentle zoom */
-  .js .album > li.come, .js .academy figure.come, .js .portrait.come { opacity: 1; transform: none; clip-path: inset(100% 0 0 0 round 20px); transition: clip-path 1.3s var(--slow) calc(var(--i, 0) * 90ms) }
-  .js .album > li.come img, .js .academy figure.come img, .js .portrait.come img { transform: scale(1.18); transition: transform 1.8s var(--slow) calc(var(--i, 0) * 90ms) }
-  .js .album > li.come.in, .js .academy figure.come.in, .js .portrait.come.in { clip-path: inset(-40px -40px -40px -40px round 20px) }
-  .js .album > li.come.in img, .js .academy figure.come.in img, .js .portrait.come.in img { transform: none }
+  /* photos are unveiled like a curtain going up, and settle from a gentle zoom. The curtain is a layer over the photo,
+     never a clip of the photo itself: a clipped photo counts as unseen, so the browser would never load it or show it */
+  .js .album > li.come > button::before { content: ''; position: absolute; z-index: 3; inset: 0; background: #2a1023; transform-origin: 50% 0; transition: transform 1.3s var(--slow) calc(var(--i, 0) * 90ms + 120ms); pointer-events: none }
+  .js .album > li.come.in > button::before { transform: scaleY(0) }
+  .js .album > li.come:not(.in) img, .js .academy figure.come:not(.in) img, .js .portrait.come:not(.in) img, .js .inside.come:not(.in) img { transform: scale(1.14) }
+  .js .album > li.come img, .js .academy figure.come img, .js .portrait.come img, .js .inside.come img { transition: transform 1.8s var(--slow) calc(var(--i, 0) * 90ms), filter .6s }
   .album > li:not([hidden]) { animation: appear .7s var(--slow) } @keyframes appear { from { opacity: 0; transform: scale(.96) } }
   .smiles li { animation: bob 5s ease-in-out infinite alternate } .smiles li:nth-child(2) { animation-delay: -1.2s } .smiles li:nth-child(3) { animation-delay: -2.4s } .smiles li:nth-child(4) { animation-delay: -3.6s }
   @keyframes bob { to { transform: translateY(-8px) } }
@@ -318,7 +326,8 @@ address { margin-top: 22px; font-style: normal; font-size: 18px; line-height: 1.
   .hero .buttons { margin-top: 22px } .buttons .button { flex: 1 1 100% }
   .proof { justify-content: center; margin-top: 24px; padding-top: 18px; gap: 6px 16px; font-size: 13px } .proof b { font-size: 20px }
   .ribbon { font-size: 20px; padding: 12px 0 }
-  .facts b { font-size: 26px } .sign { font-size: 38px }
+  .facts b { font-size: 24px } .sign { font-size: 34px }
+  .inside { grid-template-columns: 1fr 1fr; gap: 10px } .inside li:first-child { grid-column: 1 / -1 } .inside img { height: 200px } .inside span { font-size: 15px; left: 10px; bottom: 10px }
   .cards { grid-template-columns: 1fr; gap: 12px } .cards li { padding: 24px 20px 20px }
   .album { columns: 2 140px; column-gap: 10px } .album li { margin-bottom: 10px } .album button { border-radius: 14px } .album button::after { inset: 6px; border-radius: 9px }
   .album span { font-size: 16px; padding: 30px 12px 10px } .album small { font-size: 9px; letter-spacing: .16em; margin-bottom: 3px }

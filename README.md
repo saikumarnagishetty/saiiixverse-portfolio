@@ -77,11 +77,12 @@ Intended for `saikumarnagishetty/saiiixverse-portfolio`.
 
 ## Pooja Beauty Parlour demo
 
-`/pooja/` is a client demo: a photo of Jalaja at work in a gold arch with a 3D beauty kit around it that moves from section
+`/pooja/` is a client demo: bridal photos in a gold arch with a 3D beauty kit around it that moves from section
 to section as you scroll (`pooja/studio.js`), about, services, an album of their own work, the academy, Google reviews links,
 pre-booking and a map. It is hidden from search engines. Files: `pooja/` (page, 3D kit, dashboard) and
-`public/pooja/work/` (frames from @pooja_beauty_parlour_wgl reels, graded; for this client only: do not reuse them in other
-demos). The album is a demo pick: Jalaja garu will choose the final photos, and her own portrait will replace the About photo.
+`public/pooja/work/` (frames from @pooja_beauty_parlour_wgl reels and photos from the parlour's Google Maps listing, graded;
+for this client only: do not reuse them in other demos). The album is a demo pick: Jalaja garu will choose the final photos.
+The About portrait is cut from the parlour's own poster on Google Maps; "since 2005" is from their signboard.
 
 - **Bookings** go to `/api/agent/booking` and are kept in the parlour's own store. The visitor can also send them on WhatsApp.
 - **Dashboard** for the owner: `/pooja/dashboard/` (`#example` shows made-up data). Add the secret
