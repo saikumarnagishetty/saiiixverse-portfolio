@@ -1,15 +1,21 @@
 :root {
   --black: #070608; --pearl: #f5f0ea; --smoke: #b3aaa5; --ruby: #d81f3f; --champagne: #d8bf98; --line: rgb(245 240 234 / .16);
-  --bar: 76px; --gutter: clamp(20px, 5vw, 84px); --slow: cubic-bezier(.16, 1, .3, 1);
+  --bar: 76px; --gutter: max(clamp(20px, 5vw, 84px), env(safe-area-inset-left), env(safe-area-inset-right)); --slow: cubic-bezier(.16, 1, .3, 1);
 }
 * { box-sizing: border-box; margin: 0 }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--black) }
 body { color: var(--pearl); font: 400 18px/1.55 'Mona Sans Variable', 'Anek Telugu Variable', system-ui, sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased }
 a { color: inherit }
 button { font: inherit; color: inherit; cursor: pointer }
+a, button { -webkit-tap-highlight-color: transparent }
 :focus-visible { outline: 2px solid var(--champagne); outline-offset: 4px }
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; opacity: 0; transition: opacity .5s }
 .ready #stage { opacity: 1 }
+/* while the 3D is on its way the first screen already has its light, so it never looks empty */
+body::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(46vw 52vh at 72% 44%, rgb(122 10 32 / .5), transparent 72%), radial-gradient(40vw 40vh at 30% 78%, rgb(28 37 54 / .3), transparent 70%); transition: opacity .9s }
+.ready body::before, .no-3d body::before { opacity: 0 }
+@media (prefers-reduced-motion: no-preference) { html:not(.ready):not(.no-3d) body::before { animation: breathe 2.4s ease-in-out infinite alternate } }
+@keyframes breathe { from { opacity: .55 } }
 .no-3d #stage { display: none }
 .skip { position: fixed; z-index: 30; left: 12px; top: -60px; background: var(--pearl); color: var(--black); padding: 10px 16px }
 .skip:focus { top: 12px }
@@ -20,15 +26,13 @@ button { font: inherit; color: inherit; cursor: pointer }
 .bar nav { display: flex; gap: 28px; margin-left: auto; font-size: 15.5px }
 .bar nav a, .bar .button { white-space: nowrap }
 .bar nav a { text-decoration: none; padding: 10px 0; color: var(--smoke); transition: color .2s }
-.bar nav a:hover { color: var(--pearl) }
 .menu-button { display: none; margin-left: auto; background: none; border: 0; padding: 12px 0 12px 12px; font-weight: 560 }
 
 .button { display: inline-flex; align-items: center; min-height: 54px; padding: 4px 28px; border: 1px solid transparent; border-radius: 40px; font-weight: 580; font-size: 17px; text-decoration: none; line-height: 1.2; transition: background .25s, color .25s, border-color .25s }
 .bar .button { min-height: 42px; padding: 2px 20px; font-size: 15px }
 .first { background: var(--pearl); color: #150a0d }
-.first:hover { background: var(--ruby); color: #fff }
 .second { border-color: rgb(245 240 234 / .42); background: rgb(7 6 8 / .35) }
-.second:hover { border-color: var(--pearl); background: rgb(245 240 234 / .1) }
+.button:active { transform: scale(.98) }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px }
 
 main { position: relative; z-index: 1 }
@@ -53,7 +57,7 @@ dd { margin: 3px 0 0; color: var(--smoke); font-size: 17px; line-height: 1.5 }
 .skills { margin-top: 30px; padding: 0; list-style: none }
 .skills button { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 0; border: 0; background: none; text-align: left; font-size: clamp(26px, min(2.5vw, 4.4vh), 42px); font-stretch: 116%; font-weight: 540; letter-spacing: -.03em; line-height: 1.2; color: rgb(245 240 234 / .5); transition: color .35s, transform .6s var(--slow) }
 .skills button::before { content: ''; flex: none; width: 0; height: .2em; margin-right: 0; border-radius: 1em; background: var(--ruby); transition: width .6s var(--slow), margin .6s var(--slow) }
-.skills button:hover, .skills .open button { color: var(--pearl) }
+.skills .open button { color: var(--pearl) }
 .skills .open button::before { width: .95em; margin-right: .38em }
 .skills div { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--slow) }
 .skills .open div { grid-template-rows: 1fr }
@@ -74,7 +78,6 @@ dd { margin: 3px 0 0; color: var(--smoke); font-size: 17px; line-height: 1.5 }
 
 .shops { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin-top: 30px; padding: 0; list-style: none }
 .shops button { width: 100%; min-height: 50px; padding: 6px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font-size: 19px; font-weight: 500; color: var(--smoke); transition: color .2s, border-color .2s, padding .35s var(--slow) }
-.shops button:hover { color: var(--pearl) }
 .shops [aria-pressed=true] { color: var(--pearl); border-color: var(--ruby); padding-left: 12px }
 .words > .offer { min-height: 84px; margin-top: 24px; font-size: 18px }
 .offer strong { display: block; font-size: 24px; font-weight: 560; font-stretch: 112%; color: var(--pearl); line-height: 1.3 }
@@ -84,8 +87,15 @@ dd { margin: 3px 0 0; color: var(--smoke); font-size: 17px; line-height: 1.5 }
 .last .buttons { justify-content: center }
 .reach { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; font-size: 17px }
 .reach a { text-decoration-color: var(--line); text-underline-offset: 7px; padding: 6px 0; color: var(--pearl) }
-.reach a:hover { text-decoration-color: var(--ruby) }
 .last .end { font-size: 15px }
+
+/* hover only where there is a mouse: on a phone a tapped button would stay red */
+@media (hover: hover) {
+  .bar nav a:hover, .skills button:hover, .shops button:hover { color: var(--pearl) }
+  .first:hover { background: var(--ruby); color: #fff }
+  .second:hover { border-color: var(--pearl); background: rgb(245 240 234 / .1) }
+  .reach a:hover { text-decoration-color: var(--ruby) }
+}
 
 /* headings come up word by word, the rest follows */
 .w { display: inline-block; overflow: hidden; padding: .06em .04em .16em 0; margin: -.06em -.04em -.16em 0; vertical-align: top }
@@ -109,9 +119,10 @@ dd { margin: 3px 0 0; color: var(--smoke); font-size: 17px; line-height: 1.5 }
   .bar > .button { display: none }
   .bar nav { position: fixed; inset: 0; z-index: -1; flex-direction: column; justify-content: center; gap: 0; margin: 0; padding: var(--bar) var(--gutter) 20px; background: var(--black); font-size: 30px; font-stretch: 112%; letter-spacing: -.02em; visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s }
   .bar nav.open { visibility: visible; opacity: 1 }
+  html:has(.bar nav.open) { overflow: hidden }
   .bar nav a { padding: 11px 0; color: var(--pearl) }
   .stop, .centre { display: block; padding: 50vh 0 0; min-height: 0 }
-  .stop + .stop { margin-top: 85vh }
+  .stop + .stop { margin-top: 45vh } /* less empty scrolling between the scenes on a phone */
   .words, .centre .words, .last .words { width: auto; max-width: none; text-align: left; padding: 60px var(--gutter) 26px; background: linear-gradient(transparent, var(--black) 90px) }
   .centre .words > p { margin-left: 0 }
   .stop:not(.centre) .words { padding-bottom: 56px }
@@ -119,7 +130,7 @@ dd { margin: 3px 0 0; color: var(--smoke); font-size: 17px; line-height: 1.5 }
   .trio dl > div, .centre dl > div { text-align: left; border-top: 1px solid var(--line); padding: 15px 0 }
   .trio .buttons { margin: 0; padding: 0 var(--gutter) 60px; background: var(--black) }
   .hero.stop { display: flex; align-items: flex-end; min-height: 100svh; padding: 0 }
-  .hero.stop .words { width: 100%; padding: 90px var(--gutter) 84px; background: linear-gradient(transparent, rgb(7 6 8 / .82) 40%) }
+  .hero.stop .words { width: 100%; padding: 90px var(--gutter) calc(84px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(7 6 8 / .82) 40%) }
   .hero h1 { font-size: clamp(33px, 10.6vw, 60px) }
   h2 { font-size: clamp(34px, 9.4vw, 52px) }
   .hero p { font-size: 17px; margin-top: 16px }
@@ -127,7 +138,17 @@ dd { margin: 3px 0 0; color: var(--smoke); font-size: 17px; line-height: 1.5 }
   .button { min-height: 50px; padding: 4px clamp(13px, 4.4vw, 26px); font-size: 16px }
   .shops button { font-size: 17px }
   .last .buttons, .reach { justify-content: flex-start }
-  .last .words { padding-bottom: 110px }
+  .last .words { padding-bottom: calc(110px + env(safe-area-inset-bottom)) }
+  .reach a { display: inline-flex; align-items: center; min-height: 44px }
+  body::before { background: radial-gradient(80vw 34vh at 50% 30%, rgb(122 10 32 / .55), transparent 72%) }
+}
+
+/* small phones: buttons as wide as the thumb's reach */
+@media (max-width: 520px) { .buttons .button { flex: 1 1 100%; justify-content: center } }
+/* a phone turned sideways: smaller words so the first screen still fits */
+@media (max-width: 899px) and (max-height: 500px) and (orientation: landscape) {
+  .hero.stop .words { padding-top: 70px; padding-bottom: calc(24px + env(safe-area-inset-bottom)) }
+  .hero h1 { font-size: clamp(28px, 6vw, 44px) } .hero p { font-size: 15px; max-width: 40em } .hero .buttons { margin-top: 14px }
 }
 
 /* without 3D the page is still complete */

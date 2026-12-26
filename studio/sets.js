@@ -13,7 +13,7 @@ export function phone(lite) {
   const w = 2.16, h = 4.5, r = 0.34
   put(body, plate(rounded(w, h, r), 0.25, 0.045, 7), metal('#b9a78f', 0.27))
   put(body, plate(rounded(w - 0.05, h - 0.05, r - 0.02), 0.262, 0.02, 4), gloss('#050406', 0.05))
-  const face = S.canvas(720, 1500, (c, a, b) => S.call(c, a, b, 0))
+  const face = S.canvas(720, 1500, (c, a, b) => S.call(c, a, b, 0), { words: true, telugu: true })
   const lit = put(body, screen(w - 0.15, h - 0.15, r - 0.07), new THREE.MeshBasicMaterial({ map: face, toneMapped: false }), [0, 0, 0.1325])
   const cover = put(body, screen(w - 0.06, h - 0.06, r - 0.03), new THREE.MeshPhysicalMaterial({ color: '#000', metalness: 0, roughness: 0.02, transparent: true, opacity: 0.13, clearcoat: 1, envMapIntensity: 1 }), [0, 0, 0.136])
   cover.renderOrder = 2
@@ -170,8 +170,9 @@ export function built(lite) {
 }
 
 // ---------------------------------------------------------------- Sai
-export async function portrait(groups) {
-  const g = new THREE.Group(), map = await S.picture('/hero.png')
+export function portrait(groups) {
+  // the photo is only seen near the end of the page, so the stage does not wait for it
+  const g = new THREE.Group(), map = S.picture('/hero.webp')
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms: { map: { value: map }, on: { value: 0 }, sweep: { value: 0 } },
     vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',

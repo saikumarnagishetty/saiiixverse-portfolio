@@ -55,14 +55,15 @@ const whereabouts = () => {
 async function start3d() {
   const load = () => Promise.all([import('./scene.js'), import('./screens.js')])
   // Right after an update the new files can take a few seconds to arrive everywhere: then load the page once more.
-  const [{ buildStage }, { fontsReady }] = await load().catch(async (e) => {
+  const [{ buildStage }, { fontsReady, teluguReady }] = await load().catch(async (e) => {
     let again = false; try { again = !sessionStorage.getItem('again'); sessionStorage.setItem('again', 1) } catch {}
     if (again) { await new Promise((go) => setTimeout(go, 4000)); location.reload(); await new Promise(() => {}) }
     throw e
   })
   try { sessionStorage.removeItem('again') } catch {}
   await fontsReady()
-  const stage = await buildStage($('#stage'), narrow.matches || (navigator.hardwareConcurrency ?? 8) < 4, skills)
+  const lite = narrow.matches || (navigator.hardwareConcurrency ?? 8) < 4 || (navigator.deviceMemory ?? 8) < 4
+  const stage = await buildStage($('#stage'), lite, skills)
   await stage.prepare(); onKind = (i) => { stage.choose(i); wake() }
   onPick = (i) => { stage.pick(i); wake() }
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 }
@@ -100,7 +101,10 @@ async function start3d() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake() })
   new ResizeObserver(() => { measure(); wake() }).observe(document.body)
   stage.renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.add('no-3d') })
-  resize(); place(0, 0.016); root.classList.add('ready'); window.__stage = { place, finish: () => { born = 1 }, at: () => u, parts: stage.parts }
+  resize(); place(0, 0.016); root.classList.add('ready'); performance.mark('3d-ready'); window.__stage = { place, finish: () => { born = 1 }, at: () => u, parts: stage.parts }
+  // The first screen is up. The rest of the scenes and the Telugu letters get ready in the quiet moments after.
+  const later = window.requestIdleCallback ?? ((f) => setTimeout(f, 300))
+  later(() => stage.prepareRest().catch(() => {}).then(() => { performance.mark('3d-all-ready'); teluguReady().then(wake) }), { timeout: 2000 })
 
   // The pieces of glass can be pressed too.
   const { Raycaster, Vector2 } = await import('three'), ray = new Raycaster(), point = new Vector2()

@@ -2,15 +2,26 @@ import * as THREE from 'three'
 import { C } from './kit.js'
 
 const FONT = "'Mona Sans Variable', 'Anek Telugu Variable', sans-serif"
-export const fontsReady = () => Promise.all([
-  document.fonts.load("540 40px 'Mona Sans Variable'"), document.fonts.load("600 40px 'Anek Telugu Variable'", 'నమస్కారం'),
-]).catch(() => {})
+const latin = "540 40px 'Mona Sans Variable'", telugu = ["600 40px 'Anek Telugu Variable'", 'నమస్కారం']
+const written = new Set() // pictures with words in them: drawn again when a late font arrives
+const redraw = (onlyTelugu) => { for (const t of written) if (!onlyTelugu || t.telugu) t.redraw() }
+/** The latin letters the 3D pictures are written in. Preloaded with the page; a slow one is not worth holding the stage for. */
+export async function fontsReady() {
+  const font = document.fonts.load(latin).catch(() => {})
+  const late = await Promise.race([font.then(() => false), new Promise((go) => setTimeout(go, 2500, true))])
+  if (late) font.then(() => redraw())
+}
+/** Telugu comes in its own, bigger font. Nothing waits for it: the pictures that speak Telugu are drawn again when it is here. */
+export const teluguReady = () => document.fonts.load(...telugu).catch(() => {}).then(() => redraw(true))
 
 export function canvas(w, h, draw, more = {}) {
   const el = document.createElement('canvas'); el.width = w; el.height = h
   const g = el.getContext('2d'); draw(g, w, h)
   const t = new THREE.CanvasTexture(el); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
-  Object.assign(t, more); t.again = (f) => { f(g, w, h); t.needsUpdate = true }; return t
+  let last = draw
+  Object.assign(t, more); t.again = (f) => { last = f; f(g, w, h); t.needsUpdate = true }; t.redraw = () => t.again(last)
+  if (t.words || t.telugu) written.add(t)
+  return t
 }
 const type = (g, size, weight = 540, wide = 100) => { g.font = `${weight} ${size}px ${FONT}`; try { g.fontStretch = wide > 110 ? 'expanded' : 'normal' } catch {} }
 const pill = (g, x, y, w, h, r, fill) => { g.beginPath(); g.roundRect(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill() } }
@@ -56,7 +67,7 @@ export const site = () => canvas(1500, 1800, (g, w, h) => {
   ;['10:00', '10:30', '11:00', '11:30', '4:00', '4:30', '5:00', '5:30'].forEach((s, i) => { const x = 80 + (i % 4) * 338, y = 968 + Math.floor(i / 4) * 112, on = i === 5; pill(g, x, y, 314, 88, 22, on ? '#b3172f' : '#e6dbd0'); type(g, 32, 560); g.fillStyle = on ? '#fff' : '#3a2a2c'; g.textAlign = 'center'; g.fillText(s, x + 157, y + 55); g.textAlign = 'left' })
   pill(g, 80, 1240, w - 160, 480, 36, '#e6dbd0'); type(g, 52, 560, 120); g.fillStyle = '#1b1114'; g.fillText('Ask our assistant', 140, 1350)
   pill(g, 140, 1410, 640, 92, 46, '#fffaf4'); type(g, 30, 480); g.fillStyle = '#6a5a57'; g.fillText('మీకు ఏ treatment కావాలి?', 184, 1466)
-}, { wrapT: THREE.RepeatWrapping })
+}, { wrapT: THREE.RepeatWrapping, words: true, telugu: true })
 
 /** What the lens sees: soft lights of a street at night. */
 export const lights = () => canvas(512, 512, (g, w) => {
@@ -69,7 +80,7 @@ export const engraving = () => canvas(2048, 2048, (g, w) => {
   g.clearRect(0, 0, w, w); g.translate(w / 2, w / 2); g.textAlign = 'center'; g.textBaseline = 'middle'
   const round = (text, from, colour, size) => { type(g, size, 560, 120); g.fillStyle = colour; let a = from; for (const ch of text) { const k = (g.measureText(ch).width + 7) / 930; a += k / 2; g.save(); g.rotate(a); g.fillText(ch, 0, -930); g.restore(); a += k / 2 } }
   round('saiiiXverse', -0.42, '#efe6da', 74); round('REELS AND ADS', 1.7, '#d8bf98', 52); round('WARANGAL', -2.25, '#d8bf98', 52)
-})
+}, { words: true })
 
 const icons = {
   tooth: (g) => { g.moveTo(-70, -80); g.bezierCurveTo(-40, -105, -20, -78, 0, -78); g.bezierCurveTo(20, -78, 40, -105, 70, -80); g.bezierCurveTo(112, -42, 82, 20, 66, 60); g.bezierCurveTo(56, 104, 36, 112, 28, 76); g.bezierCurveTo(20, 34, -20, 34, -28, 76); g.bezierCurveTo(-36, 112, -56, 104, -66, 60); g.bezierCurveTo(-82, 20, -112, -42, -70, -80) },
@@ -90,6 +101,7 @@ export const icon = (name) => canvas(384, 384, (g, w) => {
 /** The name of a skill, as wide as it needs to be. */
 export const label = (text) => {
   const g = document.createElement('canvas').getContext('2d'); type(g, 64, 560, 110); const w = Math.ceil(g.measureText(text).width) + 104
-  const t = canvas(w, 128, (c) => { c.clearRect(0, 0, w, 128); type(c, 64, 560, 110); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w / 2, 68) }); t.wide = w / 128; return t
+  const t = canvas(w, 128, (c) => { c.clearRect(0, 0, w, 128); type(c, 64, 560, 110); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w / 2, 68) }, { words: true }); t.wide = w / 128; return t
 }
-export const picture = (src) => new Promise((ok, no) => new THREE.TextureLoader().load(src, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t) }, undefined, no))
+/** A picture that is drawn as soon as it has arrived; nothing waits for it. */
+export const picture = (src) => { const t = new THREE.TextureLoader().load(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t }

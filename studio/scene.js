@@ -10,7 +10,7 @@ import { built, businesses, laptop, lens, phone, portrait } from './sets.js'
 const FAR = 11, TALL = 2 * FAR * Math.tan(THREE.MathUtils.degToRad(15)) // how much of the stage fits in the height of the window
 /** One line per stop. side and lift move the object on a wide screen (parts of the window), zoom makes it smaller; m is the same for a phone. */
 const LOOK = [
-  { side: 0.225, lift: 0.01, zoom: 1.1, m: [0.2, 2.05], a: '#5a0716', b: '#1c2536', power: 0.62 },
+  { side: 0.225, lift: 0.01, zoom: 1.1, m: [0.25, 2.4], a: '#5a0716', b: '#1c2536', power: 0.62 }, // on a phone the X sits higher and smaller, clear of the heading
   { side: 0.2, lift: -0.03, zoom: 1.22, m: [0.2, 2.35], a: '#6b0c20', b: '#24161c', power: 0.55 },
   { side: 0, lift: -0.07, zoom: 1.55, m: [0.2, 1.95], a: '#26313f', b: '#4a0a18', power: 0.62 },
   { side: -0.21, lift: -0.02, zoom: 1, m: [0.2, 1.8], a: '#5b2a14', b: '#4a0a1c', power: 0.6 },
@@ -28,7 +28,7 @@ export async function buildStage(canvas, lite, skills) {
   const key = new THREE.DirectionalLight('#fff1e2', 1.5); key.position.set(-3, 5, 6); const rim = new THREE.DirectionalLight('#ff4058', 2.4); rim.position.set(4, 1.5, -4); scene.add(key, rim)
 
   const x = buildX(lite), shops = businesses(lite), made = built(lite)
-  const sets = [null, phone(lite), laptop(lite), lens(lite), shops, made, await portrait(skills)]
+  const sets = [null, phone(lite), laptop(lite), lens(lite), shops, made, portrait(skills)]
   scene.add(x.group, x.lamp); for (const s of sets) if (s) scene.add(s.group)
 
   // dust in the light; it streams past while the visitor moves on
@@ -98,10 +98,24 @@ export async function buildStage(canvas, lite, skills) {
     film.uniforms.light.value = 1 - dip * ease(0.36, 0.5, f) * (1 - ease(0.52, 0.66, f)); film.uniforms.t.value = still ? 0 : t
     composer.render()
   }
-  /** Everything is prepared once before the curtain goes up, so nothing stutters on the way. */
-  async function prepare() {
-    scene.traverse((o) => { if (o.isGroup) o.visible = true }); await renderer.compileAsync(scene, camera)
-    resize(48, 32, 1); for (let n = 0; n < LOOK.length; n++) { draw(n, 1, { narrow: false, still: true, pointer: { sx: 0, sy: 0 }, born: 1 }); await new Promise((go) => setTimeout(go)) }
+  // Shaders are made for the picture as it is really drawn: into the composer's buffer, not straight onto the screen.
+  const compile = (roots) => {
+    const all = []; roots.forEach((r) => r.traverse((o) => { if (o.isGroup) all.push([o, o.visible]) }))
+    all.forEach(([o]) => { o.visible = true })
+    renderer.setRenderTarget(target); const job = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null)
+    all.forEach(([o, was]) => { o.visible = was }); return job
   }
-  return { prepare, parts: { composer, bloom, film, sky, dust, target, scene, renderer }, draw, resize, camera, tiles: shops.tiles, pick: shops.pick, choose: sets[6].choose, renderer }
+  const others = sets.filter(Boolean).map((s) => s.group)
+  /** Only the first screen is prepared before the curtain goes up, so the X shows as early as possible. */
+  async function prepare() {
+    others.forEach((g) => { g.visible = false }); await compile([x.group])
+    resize(48, 32, 1); draw(0, 1, { narrow: false, still: true, pointer: { sx: 0, sy: 0 }, born: 1 })
+  }
+  /** The other scenes are made ready while the visitor reads the first one, so nothing stutters on the way down. */
+  async function prepareRest() {
+    await compile(others)
+    const upload = (v) => { if (v?.isTexture && v.image) renderer.initTexture(v) }
+    scene.traverse((o) => { for (const m of [].concat(o.material ?? [])) { Object.values(m).forEach(upload); Object.values(m.uniforms ?? {}).forEach((u) => upload(u.value)) } })
+  }
+  return { prepare, prepareRest, parts: { composer, bloom, film, sky, dust, target, scene, renderer }, draw, resize, camera, tiles: shops.tiles, pick: shops.pick, choose: sets[6].choose, renderer }
 }
